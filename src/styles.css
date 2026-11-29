@@ -10,7 +10,7 @@
   --base: #1d1f1e;
   --panel: #171918;
   --sidebar-bg: #000;
-  --top: #1b1d1c;
+  --top: #000;
   --raised: #272a28;
   --hover: #303431;
   --edge: #343835;
@@ -803,7 +803,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .preview-dialog { width: fit-content; max-width: calc(100vw - 30px); }
 .preview-toolbar { display: flex; align-items: center; gap: 5px; padding: 6px 8px 6px 12px; }
 .preview-toolbar strong { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
-.preview-dialog > img, .preview-dialog > video { display: block; max-width: min(90vw, 1100px); max-height: 80dvh; margin: 0 auto; object-fit: contain; }
+.preview-media > img, .preview-media > video { display: block; max-width: min(90vw, 1100px); max-height: 80dvh; margin: 0 auto; object-fit: contain; }
+.swipeable-preview { touch-action: pan-y pinch-zoom; }
 .preview-error { padding: 16px; color: var(--muted); font-size: 13px; }
 
 @media (max-width: 1120px) {

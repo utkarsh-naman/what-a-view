@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Dialog, IconButton, useObjectUrl } from "./Controls";
 import { AudioLines, Download, FileText, Paperclip, Phone, Pin, Play, Star, X, ZoomIn } from "lucide-react";
 import { attachmentFile, dragAttachment, isAttachmentOnly, isVoiceCall, voiceCallLabel } from "./messageActions";
@@ -112,6 +112,7 @@ export function MessageBubble({ message, own, isTarget, chat, onPreview, actions
 export function Preview({ preview, label = preview.file.name, onClose, onNavigateMedia }) {
   const url = useObjectUrl(preview.file);
   const [failedUrl, setFailedUrl] = useState(null);
+  const swipeStart = useRef(null);
   const failed = url && url === failedUrl;
   const drag = event => dragAttachment(event, preview.file, url);
 
@@ -132,6 +133,31 @@ export function Preview({ preview, label = preview.file.name, onClose, onNavigat
     return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [onNavigateMedia]);
 
+  function startSwipe(event) {
+    swipeStart.current = null;
+    if (!onNavigateMedia || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    if (event.target instanceof HTMLVideoElement) {
+      const { bottom, height } = event.target.getBoundingClientRect();
+      if (touch.clientY >= bottom - Math.min(48, height / 3)) return;
+    }
+    swipeStart.current = { touch, file: preview.file };
+  }
+
+  function finishSwipe(event) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!onNavigateMedia || !start || start.file !== preview.file || event.touches.length) return;
+    const end = Array.from(event.changedTouches).find(touch => touch.identifier === start.touch.identifier);
+    if (!end) return;
+
+    const horizontal = end.clientX - start.touch.clientX;
+    const vertical = end.clientY - start.touch.clientY;
+    if (Math.abs(horizontal) < 48 || Math.abs(horizontal) <= Math.abs(vertical) * 1.25) return;
+    if (event.cancelable) event.preventDefault();
+    onNavigateMedia(horizontal < 0 ? 1 : -1);
+  }
+
   return (
     <Dialog label={label} onClose={onClose} className="preview-dialog">
       <div className="preview-toolbar">
@@ -139,9 +165,11 @@ export function Preview({ preview, label = preview.file.name, onClose, onNavigat
         {url && <a className="icon-button" href={url} download={preview.file.name} aria-label="Download attachment" title="Download attachment"><Download size={18} /></a>}
         <IconButton label="Close preview" onClick={onClose}><X size={20} /></IconButton>
       </div>
-      {failed ? <p className="preview-error">This browser can’t preview this file. You can download it above.</p> : preview.type === "video" ? (
-        <video controls src={url || undefined} onError={() => setFailedUrl(url)} draggable={Boolean(url)} onDragStart={drag} />
-      ) : <img src={url || undefined} alt={label} onError={() => setFailedUrl(url)} draggable={Boolean(url)} onDragStart={drag} />}
+      <div className={`preview-media${onNavigateMedia ? " swipeable-preview" : ""}`} onTouchStart={startSwipe} onTouchEnd={finishSwipe} onTouchCancel={() => { swipeStart.current = null; }}>
+        {failed ? <p className="preview-error">This browser can’t preview this file. You can download it above.</p> : preview.type === "video" ? (
+          <video controls playsInline src={url || undefined} onError={() => setFailedUrl(url)} draggable={Boolean(url)} onDragStart={drag} />
+        ) : <img src={url || undefined} alt={label} onError={() => setFailedUrl(url)} draggable={Boolean(url)} onDragStart={drag} />}
+      </div>
     </Dialog>
   );
 }
