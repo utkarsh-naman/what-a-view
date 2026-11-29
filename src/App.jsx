@@ -8,6 +8,8 @@ import Conversation from "./Conversation";
 import EditProfile from "./EditProfile";
 import ImportPane from "./ImportPane";
 import { clearChatExport, deleteChat, importChat, readLibrary, saveChat, savePreferences, updateChatExport } from "./library";
+import { attachmentDragType } from "./messageActions";
+import { DownloadMessages } from "./MessageTools";
 import { useViewerNavigation } from "./navigation";
 import { Sidebar } from "./Sidebar";
 
@@ -83,6 +85,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(null);
   const [replacement, setReplacement] = useState(null);
+  const [downloadRequest, setDownloadRequest] = useState(null);
   const [removalError, setRemovalError] = useState("");
   const [jump, setJump] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -204,10 +207,29 @@ function App() {
   }
 
   function updateChat(id, values) {
-    setPreferences(current => ({
-      ...current,
-      chats: { ...current.chats, [id]: { ...current.chats[id], ...values } }
-    }));
+    setPreferences(current => {
+      const previous = current.chats[id] || {};
+      const changes = typeof values === "function" ? values(previous) : values;
+      return { ...current, chats: { ...current.chats, [id]: { ...previous, ...changes } } };
+    });
+  }
+
+  function markMessages(kind, keys) {
+    const field = kind === "star" ? "starredMessages" : "pinnedMessages";
+    updateChat(chat.id, previous => {
+      const marked = new Set(previous[field]);
+      const remove = keys.every(key => marked.has(key));
+      for (const key of keys) {
+        if (remove) marked.delete(key);
+        else marked.add(key);
+      }
+      return { [field]: Array.from(marked) };
+    });
+  }
+
+  function requestDownload(messages) {
+    setDownloadRequest({ chatId: chat.id, revision: chat.revision, messages });
+    setModal("download");
   }
 
   function chooseFiles() {
@@ -277,6 +299,7 @@ function App() {
     }
     if (persistence.current) await saveChat(updated);
     setStoredChats(entries => entries.map(entry => entry.id === current.id ? updated : entry));
+    if (mode === "replace") updateChat(current.id, { starredMessages: [], pinnedMessages: [] });
     setJump(null);
     const added = updated.messages.length - current.messages.length;
     setNotice({
@@ -358,6 +381,7 @@ function App() {
         const cleared = clearChatExport(removalChat);
         if (persistence.current) await saveChat(cleared);
         setStoredChats(entries => entries.map(entry => entry.id === id ? cleared : entry));
+        updateChat(id, { starredMessages: [], pinnedMessages: [] });
       }
       setJump(current => current?.chatId === id ? null : current);
 
@@ -416,18 +440,30 @@ function App() {
   }
 
   return (
-    <div className={`app-shell${chat ? " has-open-chat" : ""}`} onDragEnter={e => {
+    <div className={`app-shell${chat ? " has-open-chat" : ""}`} onDragStart={event => {
+      if (!event.dataTransfer.types.includes(attachmentDragType)) event.preventDefault();
+    }} onDragEnter={e => {
+      if (e.dataTransfer.types.includes(attachmentDragType)) return;
       if (!e.dataTransfer.types.includes("Files")) return;
       e.preventDefault();
       dragDepth.current++;
       setDragging(true);
     }} onDragOver={e => {
+      if (e.dataTransfer.types.includes(attachmentDragType)) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "none";
+        return;
+      }
       if (!e.dataTransfer.types.includes("Files")) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = ready && !busy ? "copy" : "none";
     }} onDragLeave={() => {
       if (dragDepth.current > 0 && --dragDepth.current === 0) setDragging(false);
     }} onDrop={e => {
+      if (e.dataTransfer.types.includes(attachmentDragType)) {
+        e.preventDefault();
+        return;
+      }
       if (!e.dataTransfer.files.length && !dragDepth.current) return;
       e.preventDefault();
       dragDepth.current = 0;
@@ -484,6 +520,7 @@ function App() {
 
         {chat ? (
           <Conversation key={`${chat.id}:${chat.revision || 0}`} chat={chat} details={details} onDetails={openDetails} onClose={() => openChat(null)} onPreview={id => setModal(`preview:${id}`)} onZip={chooseZip} busy={busy}
+            onMark={markMessages} onDownload={requestDownload} onFeedback={(text, error = false) => setNotice({ text, error })}
             onRemove={action => requestChatRemoval(chat.id, action)}
             onSender={() => updateChat(chat.id, { sender: chat.participants[(chat.participants.indexOf(chat.sender) + 1) % chat.participants.length] })} jump={jump?.chatId === chat.id ? jump : null} />
         ) : <ImportPane dragging={dragging} onChoose={chooseFiles} busy={busy} ready={ready} hasChats={Boolean(chats.length)} />}
@@ -501,6 +538,12 @@ function App() {
       {modal === "list" && <NewList lists={preferences.lists} onClose={() => setModal(null)} onCreate={createList} />}
       {modal === "profile" && chat && <EditProfile chat={chat} onClose={() => setModal(null)} onSave={profile => { updateChat(chat.id, profile); setModal(null); }} />}
       {modal === "settings" && <ViewerSettings theme={preferences.theme} onChange={theme => setPreferences(current => ({ ...current, theme }))} onClose={() => setModal(null)} />}
+      {modal === "download" && downloadRequest && chat?.id === downloadRequest.chatId && chat.revision === downloadRequest.revision && (
+        <DownloadMessages chat={chat} messages={downloadRequest.messages} onClose={() => setModal(null)} onDone={() => {
+          if (getCurrentRoute().dialog === "download") setModal(null);
+          setNotice({ text: "ZIP download started.", error: false });
+        }} />
+      )}
       {removalChat && <ChatRemovalDialog name={removalChat.name} deleting={deleting} busy={busy} error={removalError} onClose={() => setModal(null)} onConfirm={confirmChatRemoval} />}
       {modal === "replace" && replacement && chat?.id === replacement.current.id && <Dialog label="Replace chat?" role="alertdialog" onClose={() => { if (!busy) setModal(null); }}>
         <div className="dialog-content">

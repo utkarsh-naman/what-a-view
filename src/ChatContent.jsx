@@ -1,19 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Dialog, IconButton, useObjectUrl } from "./Controls";
-import { AudioLines, Download, FileText, Paperclip, Phone, Play, X, ZoomIn } from "lucide-react";
-import { findMedia } from "./parser";
+import { AudioLines, Download, FileText, Paperclip, Phone, Pin, Play, Star, X, ZoomIn } from "lucide-react";
+import { attachmentFile, dragAttachment, isAttachmentOnly, isVoiceCall, voiceCallLabel } from "./messageActions";
+
+export { attachmentFile, messageDisplayText } from "./messageActions";
 
 const webLink = /https?:\/\/[^\s<>"']+/gi;
-const blankMessage = /^[\s\p{Default_Ignorable_Code_Point}]*$/u;
-const voiceCallLabel = "Voice call";
-
-function isVoiceCall(message) {
-  return message && !message.isSystem && !message.attachmentType && !message.attachmentName && blankMessage.test(message.text ?? "");
-}
-
-export function messageDisplayText(message) {
-  return isVoiceCall(message) ? voiceCallLabel : message?.text;
-}
 
 export function extractLinks(text) {
   return Array.from(text.matchAll(webLink), match => {
@@ -50,11 +42,6 @@ export function MessageText({ text }) {
   return <div className="message-text">{parts}</div>;
 }
 
-export function attachmentFile(chat, message) {
-  const mediaMap = chat.mediaBySource?.[message.mediaSource] || chat.mediaMap;
-  return findMedia(mediaMap, message.attachmentName);
-}
-
 export function Attachment({ message, chat, onPreview, tile = false }) {
   const file = attachmentFile(chat, message);
   const url = useObjectUrl(file);
@@ -65,21 +52,22 @@ export function Attachment({ message, chat, onPreview, tile = false }) {
   }
 
   if (!url) return <div className="media-loading">Loading attachment…</div>;
+  const drag = event => dragAttachment(event, file, url);
 
   if (type === "image" || (type === "video" && tile)) {
     return (
       <button className={`image-wrap${tile ? " media-tile" : ""}`} onClick={() => onPreview(message.id)} aria-label={`Preview ${file.name}`}>
-        {type === "image" ? <img src={url} alt={file.name} loading="lazy" /> : <video src={url} preload="metadata" muted />}
+        {type === "image" ? <img src={url} alt={file.name} loading="lazy" draggable onDragStart={drag} /> : <video src={url} preload="metadata" muted draggable onDragStart={drag} />}
         <span className="zoom-badge">{type === "image" ? <ZoomIn size={15} /> : <Play size={15} />}</span>
       </button>
     );
   }
 
-  if (type === "video") return <video className="chat-video" controls preload="metadata" src={url} />;
+  if (type === "video") return <video className="chat-video" controls preload="metadata" src={url} draggable onDragStart={drag} />;
 
   if (type === "audio") {
     return (
-      <div className="audio-card">
+      <div className="audio-card" draggable onDragStart={drag}>
         <AudioLines size={19} />
         <span><strong>{file.name}</strong><small>{formatBytes(file.size)}</small></span>
         <audio controls preload="none" src={url} aria-label={file.name} />
@@ -96,14 +84,15 @@ export function Attachment({ message, chat, onPreview, tile = false }) {
   );
 }
 
-export function MessageBubble({ message, own, isTarget, chat, onPreview }) {
-  if (message.isSystem) return <div className={`system-message${isTarget ? " target" : ""}`}>{message.text}</div>;
-
+export function MessageBubble({ message, own, isTarget, chat, onPreview, actions, starred, pinned }) {
+  const marks = <>
+    {starred && <span role="img" aria-label="Starred"><Star size={12} /></span>}
+    {pinned && <span role="img" aria-label="Pinned"><Pin size={12} /></span>}
+  </>;
+  if (message.isSystem) return <div className={`system-message${isTarget ? " target" : ""}`}>
+    {message.text}{(starred || pinned) && <div className="message-meta">{marks}</div>}{actions}
+  </div>;
   const voiceCall = isVoiceCall(message);
-  const isMediaOnly = message.attachmentType && (
-    !message.text || message.attachmentType === "media" || message.text === message.attachmentName ||
-    /^<attached:[^>]+>$/i.test(message.text) || /\(file attached\)$/i.test(message.text)
-  );
 
   return (
     <div className={`message-row${own ? " own" : ""}`}>
@@ -112,8 +101,9 @@ export function MessageBubble({ message, own, isTarget, chat, onPreview }) {
         {message.attachmentType && <Attachment message={message} chat={chat} onPreview={onPreview} />}
         {voiceCall ? (
           <div className="voice-call"><span className="voice-call-icon"><Phone size={16} aria-hidden="true" /></span><strong>{voiceCallLabel}</strong></div>
-        ) : !isMediaOnly && <MessageText text={message.text} />}
-        <div className="message-meta">{message.time}</div>
+        ) : !isAttachmentOnly(message) && <MessageText text={message.text} />}
+        <div className="message-meta">{marks}{message.time}</div>
+        {actions}
       </article>
     </div>
   );
@@ -123,6 +113,7 @@ export function Preview({ preview, label = preview.file.name, onClose, onNavigat
   const url = useObjectUrl(preview.file);
   const [failedUrl, setFailedUrl] = useState(null);
   const failed = url && url === failedUrl;
+  const drag = event => dragAttachment(event, preview.file, url);
 
   useEffect(() => {
     if (!onNavigateMedia) return undefined;
@@ -149,8 +140,8 @@ export function Preview({ preview, label = preview.file.name, onClose, onNavigat
         <IconButton label="Close preview" onClick={onClose}><X size={20} /></IconButton>
       </div>
       {failed ? <p className="preview-error">This browser can’t preview this file. You can download it above.</p> : preview.type === "video" ? (
-        <video controls src={url || undefined} onError={() => setFailedUrl(url)} />
-      ) : <img src={url || undefined} alt={label} onError={() => setFailedUrl(url)} />}
+        <video controls src={url || undefined} onError={() => setFailedUrl(url)} draggable={Boolean(url)} onDragStart={drag} />
+      ) : <img src={url || undefined} alt={label} onError={() => setFailedUrl(url)} draggable={Boolean(url)} onDragStart={drag} />}
     </Dialog>
   );
 }

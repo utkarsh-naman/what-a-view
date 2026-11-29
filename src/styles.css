@@ -1,5 +1,7 @@
 :root {
   color-scheme: dark;
+  -webkit-user-select: none;
+  user-select: none;
   font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--text);
   background: var(--base);
@@ -63,6 +65,7 @@
 }
 
 * { box-sizing: border-box; }
+:where(input, textarea, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; }
 html, body, #root { margin: 0; width: 100%; height: 100%; }
 button, input { font: inherit; }
 button { color: inherit; cursor: pointer; }
@@ -437,7 +440,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .conversation-space { height: 13px; }
 .message-row { display: flex; min-width: 0; padding: 2px clamp(10px, 4.4vw, 60px); }
 .message-row.own { justify-content: flex-end; }
+.message-item { position: relative; }
+.message-item.selected-message { background: color-mix(in srgb, var(--accent-bg) 70%, transparent); }
+.selecting .message-item { cursor: pointer; }
+.selecting .message-row { padding-left: max(49px, 4.4vw); }
+.message-check {
+  position: absolute;
+  top: 50%;
+  left: clamp(12px, 2vw, 26px);
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  z-index: 1;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
 .bubble {
+  position: relative;
   min-width: 0;
   max-width: min(83%, 680px);
   padding: 8px 11px 6px;
@@ -454,7 +474,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .voice-call { display: flex; align-items: center; gap: 8px; }
 .voice-call strong { font-size: 14px; font-weight: 650; }
 .voice-call-icon { display: grid; flex: 0 0 auto; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--text); background: var(--panel); }
-.message-meta { text-align: right; color: var(--quiet); font-size: 10px; margin-top: 3px; }
+.message-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; color: var(--quiet); font-size: 10px; margin-top: 3px; }
+.message-meta svg { display: block; color: var(--accent); }
+.message-action-trigger.icon-button {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 4px);
+  width: 28px;
+  height: 27px;
+  opacity: 0;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+.own .message-action-trigger { left: auto; right: calc(100% + 4px); }
+.message-item:hover .message-action-trigger, .message-action-trigger:focus-visible { opacity: 1; }
+.message-menu { inset: auto; margin: 0; width: 172px; max-height: calc(100dvh - 16px); }
 .date-divider { display: flex; justify-content: center; padding: 12px 8px 9px; }
 .date-divider time {
   color: var(--muted);
@@ -465,6 +499,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   font-size: 11px;
 }
 .system-message {
+  position: relative;
   width: fit-content;
   max-width: 86%;
   margin: 7px auto;
@@ -490,6 +525,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 .conversation-status > span { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
 .conversation-status > span:last-child { flex-shrink: 0; margin-left: auto; }
+.conversation.selecting { grid-template-rows: 67px minmax(0, 1fr) auto; }
+.conversation:focus { outline: none; }
+.selection-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  min-height: 48px;
+  background: var(--panel);
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+}
+.selection-actions { display: flex; gap: 6px; margin-left: auto; }
 .conversation-status span span { overflow: hidden; text-overflow: ellipsis; }
 .image-wrap, .chat-video { display: block; border-radius: 7px; max-width: 100%; }
 .image-wrap {
@@ -697,6 +745,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dialog-heading h2 { font-size: 19px; font-weight: 675; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 3px; }
+.download-types { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
+.download-types legend { color: var(--muted); padding: 0; margin-bottom: 8px; font-size: 13px; }
+.download-types label { display: flex; align-items: center; gap: 10px; min-height: 35px; padding: 0 8px; border-radius: 7px; }
+.download-types label:hover { background: var(--raised); }
+.download-types label:has(input:disabled) { color: var(--muted); }
+.download-types input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.download-types small { margin-left: auto; color: var(--quiet); }
 .field-label { display: grid; gap: 7px; color: var(--muted); font-size: 13px; }
 .field-label input { width: 100%; min-height: 40px; padding: 0 10px; color: var(--text); background: var(--base); border: 1px solid var(--edge); border-radius: 8px; }
 .field-error { color: var(--error); font-size: 12px; }
@@ -753,6 +808,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   .conversation-header .icon-button, .details-header .icon-button { width: 42px; height: 44px; }
   .mobile-back { display: grid; }
   .conversation { grid-template-rows: 56px minmax(0, 1fr) 32px; }
+  .conversation.selecting { grid-template-rows: 56px minmax(0, 1fr) auto; }
+  .selection-toolbar { padding-inline: 5px; }
+  .selection-actions .button { padding-inline: 8px; }
   .conversation-header { padding: 0 8px; gap: 5px; }
   .conversation-contact { gap: 9px; }
   .conversation-contact .avatar { width: 36px; height: 36px; }
@@ -763,6 +821,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   .details-header { flex-basis: 56px; }
   .drop-overlay { top: 10px; }
 }
+@media (hover: none) { .message-action-trigger.icon-button { opacity: 1; } }
 .chat-row-detail, .message-meta, .result-count { font-variant-numeric: tabular-nums; }
 .conversation-menu { inset: auto; margin: 0; width: min(218px, calc(100% - 16px)); }
 .conversation-menu hr { border: 0; border-top: 1px solid var(--edge); margin: 4px 2px; }

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowLeft, ArrowUpRight, ChevronRight, FileText, Image, Link2, Paperclip, Pencil, Search, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, ArrowUpRight, ChevronRight, FileText, Image, Link2, Paperclip, Pencil, Pin, Search, Star, X } from "lucide-react";
 import { Attachment, extractLinks, formatDate, messageDisplayText } from "./ChatContent";
 import { Avatar, IconButton, SearchField, useObjectUrl } from "./Controls";
+import { messageMarkId } from "./messageActions";
 
 const collections = [
   { id: "media", label: "Media", icon: Image },
@@ -27,6 +28,31 @@ function useCollections(messages) {
 
 function PanelEmpty({ icon: Icon, title, children }) {
   return <div className="panel-empty"><Icon size={23} /><strong>{title}</strong>{children && <p>{children}</p>}</div>;
+}
+
+function MessageResults({ chat, messages, onJump, countLabel }) {
+  const [limit, setLimit] = useState(pageSize);
+  return (
+    <div className="search-results">
+      {countLabel && <p className="result-count">{messages.length.toLocaleString()} {messages.length === 1 ? "match" : "matches"}</p>}
+      {messages.slice(0, limit).map(message => <button className="search-result" key={message.id} onClick={() => onJump(message.id)}>
+        <span><strong>{message.author || chat.name}</strong><small>{formatDate(message, true)}</small></span>
+        <span>{messageDisplayText(message) || message.attachmentName}</span>
+      </button>)}
+      {limit < messages.length && <button className="button secondary show-more" onClick={() => setLimit(limit + pageSize)}>Show more</button>}
+    </div>
+  );
+}
+
+function MarkedMessages({ chat, view, onJump }) {
+  const pinned = view === "pinned";
+  const marks = new Set(pinned ? chat.pinnedMessages : chat.starredMessages);
+  const messages = chat.messages.filter(message => marks.has(messageMarkId(chat, message))).reverse();
+  return <div className="contact-scroll">
+    {messages.length ? <MessageResults chat={chat} messages={messages} onJump={onJump} /> : (
+      <PanelEmpty icon={pinned ? Pin : Star} title={`No ${view} messages`} />
+    )}
+  </div>;
 }
 
 function ContactInfo({ chat, collectionsData, onEdit, onProfilePhoto, onView }) {
@@ -62,7 +88,6 @@ function ContactInfo({ chat, collectionsData, onEdit, onProfilePhoto, onView }) 
 
 function SearchMessages({ chat, onJump }) {
   const [query, setQuery] = useState("");
-  const [limit, setLimit] = useState(pageSize);
   const term = query.trim().toLowerCase();
   const results = useMemo(() => term ? chat.messages.filter(message =>
     [message.author, messageDisplayText(message), message.attachmentName].some(value => value?.toLowerCase().includes(term))
@@ -71,18 +96,11 @@ function SearchMessages({ chat, onJump }) {
   return (
     <>
       <div className="details-search">
-        <SearchField label="Find a message" value={query} onChange={value => { setQuery(value); setLimit(pageSize); }} autoFocus><Search size={16} /></SearchField>
+        <SearchField label="Find a message" value={query} onChange={setQuery} autoFocus><Search size={16} /></SearchField>
       </div>
       <div className="contact-scroll" aria-live="polite">
         {!term ? <PanelEmpty icon={Search} title="Search this conversation">Search by message, sender, or filename.</PanelEmpty> : results.length ? (
-          <div className="search-results">
-            <p className="result-count">{results.length.toLocaleString()} {results.length === 1 ? "match" : "matches"}</p>
-            {results.slice(0, limit).map(message => <button className="search-result" key={message.id} onClick={() => onJump(message.id)}>
-              <span><strong>{message.author || chat.name}</strong><small>{formatDate(message, true)}</small></span>
-              <span>{messageDisplayText(message) || message.attachmentName}</span>
-            </button>)}
-            {limit < results.length && <button className="button secondary show-more" onClick={() => setLimit(limit + pageSize)}>Show more</button>}
-          </div>
+          <MessageResults key={term} chat={chat} messages={results} onJump={onJump} countLabel />
         ) : <PanelEmpty icon={Search} title="No matches">Try another word or filename.</PanelEmpty>}
       </div>
     </>
@@ -120,7 +138,7 @@ function Collections({ chat, view, entries, onView, onPreview }) {
 
 export default function ChatDetails({ chat, view, onView, onEdit, onProfilePhoto, onPreview, onJump }) {
   const collectionsData = useCollections(chat.messages);
-  const title = view === "info" ? "Contact info" : view === "search" ? "Search messages" : "Shared items";
+  const title = { info: "Contact info", search: "Search messages", starred: "Starred messages", pinned: "Pinned messages" }[view] || "Shared items";
   return (
     <aside className="chat-details" aria-label={title}>
       <header className="details-header">
@@ -130,7 +148,9 @@ export default function ChatDetails({ chat, view, onView, onEdit, onProfilePhoto
       </header>
       {view === "info" ? <ContactInfo chat={chat} collectionsData={collectionsData} onEdit={onEdit} onProfilePhoto={onProfilePhoto} onView={onView} /> : view === "search" ? (
         <SearchMessages chat={chat} onJump={onJump} />
-      ) : <Collections key={view} view={view} entries={collectionsData[view]} chat={chat} onView={onView} onPreview={onPreview} />}
+      ) : view === "starred" || view === "pinned" ? <MarkedMessages key={view} chat={chat} view={view} onJump={onJump} /> : (
+        <Collections key={view} view={view} entries={collectionsData[view]} chat={chat} onView={onView} onPreview={onPreview} />
+      )}
     </aside>
   );
 }

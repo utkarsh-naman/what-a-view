@@ -1,4 +1,5 @@
 import { buildMediaMap, parseWhatsAppText } from "./parser.js";
+import { messageMarkId } from "./messageActions.js";
 
 let database;
 
@@ -170,8 +171,8 @@ export function updateChatExport(current, incoming, mode) {
 
   // A stable sort keeps existing messages before new messages at the same timestamp.
   const messages = [
-    ...current.messages,
-    ...additions.map(message => ({ ...message, mediaSource: incoming.id }))
+    ...current.messages.map(message => ({ ...message, markId: messageMarkId(current, message) })),
+    ...additions.map(message => ({ ...message, markId: `${revision}:${message.id}`, mediaSource: incoming.id }))
   ].sort((a, b) => (a.timestamp?.getTime() ?? Infinity) - (b.timestamp?.getTime() ?? Infinity))
     .map((message, id) => ({ ...message, id }));
 
