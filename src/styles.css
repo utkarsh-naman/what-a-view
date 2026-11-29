@@ -7,10 +7,10 @@
   background: var(--base);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --base: #1d1f1e;
+  --base: #0A1014;
   --panel: #171918;
-  --sidebar-bg: #000;
-  --top: #000;
+  --sidebar-bg: #0A1014;
+  --top: #0A1014;
   --raised: #272a28;
   --hover: #303431;
   --edge: #343835;
