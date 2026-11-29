@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from "react";
+
+const libraryRoute = { chatId: null, details: null, dialog: null };
+const initialEntry = { route: libraryRoute, parents: [] };
+
+export function useViewerNavigation() {
+  const [entry, setEntry] = useState(() => window.history.state?.viewer || initialEntry);
+  const current = useRef(entry);
+
+  useEffect(() => {
+    const history = window.history;
+    if (!history.state?.viewer) {
+      history.replaceState({ viewer: { ...initialEntry, boundary: true } }, "");
+      history.pushState({ viewer: initialEntry }, "");
+    }
+
+    function restore(e) {
+      const next = e.state?.viewer || initialEntry;
+      if (next.boundary) {
+        history.forward();
+        return;
+      }
+      current.current = next;
+      setEntry(next);
+    }
+
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  function go(route, replace = false) {
+    const previous = current.current;
+    if (Object.keys(route).every(key => route[key] === previous.route[key])) return;
+    const next = { route, parents: replace ? previous.parents : [...previous.parents, previous.route] };
+    window.history[replace ? "replaceState" : "pushState"]({ viewer: next }, "");
+    current.current = next;
+    setEntry(next);
+  }
+
+  function returnTo(route, replaceIfMissing = true) {
+    const { parents } = current.current;
+    const index = parents.findLastIndex(parent => Object.keys(route).every(key => route[key] === parent[key]));
+    if (index >= 0) window.history.go(index - parents.length);
+    else go(route, replaceIfMissing);
+  }
+
+  return { route: entry.route, go, returnTo, getCurrentRoute: () => current.current.route };
+}

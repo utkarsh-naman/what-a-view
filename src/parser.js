@@ -12,7 +12,7 @@ const LINE_PATTERNS = [
   // Android / common export: 03/10/2026, 14:32 - Name: message
   /^(\d{1,4}[./-]\d{1,2}[./-]\d{1,4}),\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)\s+-\s+(.*)$/i,
   // iOS export: [03/10/2026, 14:32:01] Name: message
-  /^\[(\d{1,4}[./-]\d{1,2}[./-]\d{1,4}),\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)\]\s+(.*)$/,
+  /^\[(\d{1,4}[./-]\d{1,2}[./-]\d{1,4}),\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)\]\s+(.*)$/i,
   // Alternate exports: 03/10/2026, 14:32 - message
   /^(\d{1,4}[./-]\d{1,2}[./-]\d{1,4}),\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)\s+-\s+(.*)$/i
 ];
@@ -61,20 +61,23 @@ function extractAttachment(text) {
   const attached = text.match(/<attached:\s*([^>]+)>/i);
   if (attached) return attached[1].trim();
 
+  const androidAttachment = text.match(/^\s*([^\r\n]+?)\s+\(file attached\)(?:\s|$)/i);
+  if (androidAttachment) return androidAttachment[1].trim();
+
   // Some exports put the media filename in the message itself.
   const filename = text.match(/(?:^|\s)((?:IMG|VID|AUD|PTT|DOC|STK|GIF)[-_][^<>\s]+\.[A-Za-z0-9]{2,5})(?:$|\s)/i);
   return filename?.[1] || null;
 }
 
-function parseDateTime(dateText, timeText) {
+function parseDateTime(dateText, timeText, monthFirst) {
   const normalized = dateText.replace(/[.]/g, "/").replace(/-/g, "/");
   const parts = normalized.split("/").map(Number);
   let day, month, year;
 
   if (parts[0] > 31) {
     [year, month, day] = parts;
-  } else if (parts[2] > 31) {
-    [day, month, year] = parts;
+  } else if (monthFirst) {
+    [month, day, year] = parts;
   } else {
     // WhatsApp exports in many locales are day/month/year. Keep that default.
     [day, month, year] = parts;
@@ -92,11 +95,11 @@ function parseDateTime(dateText, timeText) {
   if (meridiem === "am" && hour === 12) hour = 0;
 
   const value = new Date(year, month - 1, day, hour, minute, second);
-  return Number.isNaN(value.getTime()) ? null : value;
+  return value.getFullYear() === year && value.getMonth() === month - 1 && value.getDate() === day ? value : null;
 }
 
 export function parseWhatsAppText(rawText) {
-  const normalized = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  const normalized = rawText.replace(/^[\uFEFF\u200E\u200F]+/gm, "").replace(/\r\n/g, "\n");
   const lines = normalized.split("\n");
   const messages = [];
   let current = null;
@@ -110,7 +113,6 @@ export function parseWhatsAppText(rawText) {
       id: messages.length,
       date: current.date,
       time: current.time,
-      timestamp: parseDateTime(current.date, current.time),
       author: current.author,
       text,
       attachmentName,
@@ -130,6 +132,12 @@ export function parseWhatsAppText(rawText) {
     }
   }
   commit();
+
+  const monthFirst = messages.some(({ date }) => {
+    const [first, second] = date.split(/[./-]/).map(Number);
+    return first <= 12 && second > 12;
+  });
+  for (const message of messages) message.timestamp = parseDateTime(message.date, message.time, monthFirst);
 
   const participants = [...new Set(messages.filter(m => m.author && !m.isSystem).map(m => m.author))];
   return { messages, participants };

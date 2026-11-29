@@ -1,360 +1,521 @@
-import React, { useMemo, useRef, useState } from "react";
-import { Virtuoso } from "react-virtuoso";
-import {
-  Archive,
-  AudioLines,
-  Check,
-  ChevronLeft,
-  FileText,
-  Image as ImageIcon,
-  MessageCircle,
-  Paperclip,
-  Play,
-  Search,
-  Upload,
-  Video,
-  X,
-  ZoomIn
-} from "lucide-react";
-import { buildMediaMap, findMedia, parseWhatsAppText } from "./parser";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpToLine, FolderPlus, Import, Moon, Settings, Sun, X } from "lucide-react";
+import BrandButton from "./BrandButton";
+import ChatDetails from "./ChatDetails";
+import { attachmentFile, Preview } from "./ChatContent";
+import { Dialog, IconButton } from "./Controls";
+import Conversation from "./Conversation";
+import EditProfile from "./EditProfile";
+import ImportPane from "./ImportPane";
+import { clearChatExport, deleteChat, importChat, readLibrary, saveChat, savePreferences, updateChatExport } from "./library";
+import { useViewerNavigation } from "./navigation";
+import { Sidebar } from "./Sidebar";
 
-function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
-}
+const minSidebarWidth = 265;
+const maxSidebarWidth = 510;
+const initialPreferences = { sidebarWidth: 362, theme: "dark", lists: [], chats: {} };
+const libraryRoute = { chatId: null, details: null, dialog: null };
+const sharedViews = ["media", "links", "docs"];
 
-function formatTime(message) {
-  return message.time?.replace(/:00(?=\s*(?:am|pm)?$)/i, "") || "";
-}
-
-function formatDate(message) {
-  if (!message.timestamp) return message.date;
-  return message.timestamp.toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
-}
-
-function detectTitle(files, parsed) {
-  const txt = files.find(f => f.name.toLowerCase().endsWith(".txt"));
-  if (txt) {
-    const base = txt.name.replace(/\.[^.]+$/, "").replace(/[_-]?chat$/i, "");
-    if (base && base !== "whatsapp") return base.replace(/[_-]+/g, " ");
-  }
-  return parsed.participants.slice(0, 3).join(", ") || "WhatsApp Chat";
-}
-
-function MediaContent({ message, mediaMap, onImage }) {
-  const file = findMedia(mediaMap, message.attachmentName);
-  const [url, setUrl] = React.useState(null);
-
-  React.useEffect(() => {
-    if (!file) {
-      setUrl(null);
-      return undefined;
-    }
-    const objectUrl = URL.createObjectURL(file);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
-
-  if (!file) {
-    return (
-      <div className="media-missing">
-        <Paperclip size={16} />
-        <span>{message.attachmentName || "Media omitted"}</span>
-      </div>
-    );
-  }
-
-  const type = message.attachmentType;
-  if (!url) return <div className="media-loading">Loading media…</div>;
-
-  if (type === "image") {
-    return (
-      <button className="image-wrap" onClick={() => onImage(url, file.name)}>
-        <img src={url} alt={file.name} loading="lazy" />
-        <span className="zoom-badge"><ZoomIn size={14} /></span>
-      </button>
-    );
-  }
-
-  if (type === "video") {
-    return <video className="chat-video" controls preload="metadata" src={url} />;
-  }
-
-  if (type === "audio") {
-    return (
-      <div className="audio-card">
-        <AudioLines size={20} />
-        <div className="audio-meta">
-          <strong>{file.name}</strong>
-          <small>{formatBytes(file.size)}</small>
-        </div>
-        <audio controls preload="metadata" src={url} />
-      </div>
-    );
-  }
+function NewList({ lists, onClose, onCreate }) {
+  const [name, setName] = useState("");
+  const normalizedName = name.trim();
+  const duplicate = lists.some(list => list.name.toLowerCase() === normalizedName.toLowerCase());
 
   return (
-    <a className="file-card" href={url} download={file.name}>
-      <FileText size={22} />
-      <span>
-        <strong>{file.name}</strong>
-        <small>{formatBytes(file.size)}</small>
-      </span>
-    </a>
-  );
-}
-
-function MessageBubble({ message, own, mediaMap, onImage }) {
-  if (message.isSystem) {
-    return <div className="system-message">{message.text}</div>;
-  }
-
-  const isMediaOnly = message.attachmentType && (
-    !message.text ||
-    message.text.trim().toLowerCase() === "<media omitted>" ||
-    message.text.toLowerCase().startsWith("<attached:")
-  );
-
-  return (
-    <div className={`message-row ${own ? "own" : ""}`}>
-      <article className={`bubble ${own ? "bubble-own" : "bubble-other"}`}>
-        {!own && <div className="author">{message.author || "Unknown"}</div>}
-        {message.attachmentType && (
-          <MediaContent message={message} mediaMap={mediaMap} onImage={onImage} />
-        )}
-        {!isMediaOnly && (
-          <div className="message-text">{message.text}</div>
-        )}
-        <div className="message-meta">
-          <span>{formatTime(message)}</span>
-          {own && <Check size={13} className="checks" />}
-        </div>
-      </article>
-    </div>
-  );
-}
-
-function DropZone({ onFiles }) {
-  const [dragging, setDragging] = useState(false);
-  const inputRef = useRef(null);
-
-  const acceptFiles = (fileList) => {
-    const files = Array.from(fileList || []);
-    if (files.length) onFiles(files);
-  };
-
-  return (
-    <main
-      className={`drop-zone ${dragging ? "dragging" : ""}`}
-      onDragEnter={(e) => { e.preventDefault(); setDragging(true); }}
-      onDragOver={(e) => e.preventDefault()}
-      onDragLeave={(e) => { if (e.currentTarget === e.target) setDragging(false); }}
-      onDrop={(e) => {
+    <Dialog label="Create list" onClose={onClose}>
+      <form className="dialog-content" onSubmit={e => {
         e.preventDefault();
-        setDragging(false);
-        acceptFiles(e.dataTransfer.files);
-      }}
-      onClick={() => inputRef.current?.click()}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current?.click()}
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".zip,.txt,text/plain,application/zip"
-        multiple
-        hidden
-        onChange={(e) => acceptFiles(e.target.files)}
-      />
-      <div className="drop-icon"><Upload size={30} /></div>
-      <h1>WhatsApp Chat Viewer</h1>
-      <p>Drop an exported <b>.zip</b> or <b>.txt</b> chat here</p>
-      <span className="drop-hint">ZIP exports can include photos, videos, audio and documents.</span>
-      <div className="privacy-pill">Everything is processed locally in your browser</div>
-    </main>
+        if (normalizedName && !duplicate) onCreate(normalizedName);
+      }}>
+        <div className="dialog-heading"><h2>Create list</h2><IconButton label="Close" onClick={onClose}><X size={19} /></IconButton></div>
+        <label className="field-label">List name<input autoFocus required value={name} maxLength={45} onChange={e => setName(e.target.value)} placeholder="e.g. Family" /></label>
+        {duplicate && <p className="field-error" role="alert">A list with this name already exists.</p>}
+        <div className="dialog-actions">
+          <button type="button" className="button secondary" onClick={onClose}>Cancel</button>
+          <button className="button primary" disabled={!normalizedName || duplicate}><FolderPlus size={17} /> Create list</button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
-function ChatHeader({ title, messages, participants, sender, onTogglePov, onClose, onSearch }) {
-  const first = messages.find(m => m.author);
+function ViewerSettings({ theme, onChange, onClose }) {
   return (
-    <header className="chat-header">
-      <button className="icon-button mobile-back" onClick={onClose} aria-label="Back">
-        <ChevronLeft size={21} />
-      </button>
-      <div className="avatar"><MessageCircle size={21} /></div>
-      <div className="header-info">
-        <strong>{title}</strong>
-        <span>{messages.length.toLocaleString()} messages</span>
+    <Dialog label="Settings" onClose={onClose}>
+      <div className="dialog-content">
+        <div className="dialog-heading"><h2>Settings</h2><IconButton label="Close settings" onClick={onClose}><X size={19} /></IconButton></div>
+        <div className="settings-theme" role="group" aria-label="Appearance">
+          <h3>Appearance</h3>
+          <button aria-pressed={theme === "light"} onClick={() => onChange("light")}><Sun size={18} /> Light</button>
+          <button aria-pressed={theme === "dark"} onClick={() => onChange("dark")}><Moon size={18} /> Dark</button>
+        </div>
       </div>
-      <button
-        className="pov-toggle"
-        onClick={onTogglePov}
-        aria-label="Switch chat point of view"
-        title="Switch sender / receiver POV"
-      >
-        <span className="pov-label">POV</span>
-        <span className="pov-name">{sender || participants[0] || "Sender"}</span>
-        <span className="pov-switch">↔</span>
-      </button>
-      <button className="icon-button" onClick={onSearch} aria-label="Search">
-        <Search size={19} />
-      </button>
-      <button className="icon-button" onClick={onClose} aria-label="Close chat">
-        <X size={19} />
-      </button>
-    </header>
+    </Dialog>
+  );
+}
+
+function ChatRemovalDialog({ name, deleting, busy, error, onClose, onConfirm }) {
+  const verb = deleting ? "Delete" : "Clear";
+  return (
+    <Dialog label={`${verb} chat?`} role="alertdialog" onClose={() => { if (!busy) onClose(); }}>
+      <div className="dialog-content">
+        <div className="dialog-heading"><h2>{verb} chat?</h2></div>
+        <p className="dialog-copy">{deleting ? <>Delete <strong>{name}</strong> and all of its contents from WhatsZip?</> : <>Remove all messages and attachments from <strong>{name}</strong>? The chat stays in your list.</>}</p>
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <div className="dialog-actions">
+          <button className="button secondary" autoFocus disabled={busy} onClick={onClose}>Cancel</button>
+          <button className="button danger" disabled={busy} onClick={onConfirm}>{busy ? (deleting ? "Deleting…" : "Clearing…") : `${verb} chat`}</button>
+        </div>
+      </div>
+    </Dialog>
   );
 }
 
 function App() {
-  const [chat, setChat] = useState(null);
-  const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
-  const [lightbox, setLightbox] = useState(null);
-  const [sender, setSender] = useState(null);
+  const [storedChats, setStoredChats] = useState([]);
+  const [preferences, setPreferences] = useState(initialPreferences);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { route, go, returnTo, getCurrentRoute } = useViewerNavigation();
+  const { chatId: activeId, details, dialog: modal } = route;
+  const [folder, setFolder] = useState("all");
+  const [query, setQuery] = useState("");
+  const [menu, setMenu] = useState(null);
+  const [replacement, setReplacement] = useState(null);
+  const [removalError, setRemovalError] = useState("");
+  const [jump, setJump] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const [dragging, setDragging] = useState(false);
+  const [resizing, setResizing] = useState(false);
+  const picker = useRef(null);
+  const zipPicker = useRef(null);
+  const zipSelection = useRef(null);
+  const workspace = useRef(null);
+  const dragDepth = useRef(0);
+  const resize = useRef(null);
+  const chatOperationRunning = useRef(false);
+  const persistence = useRef(true);
+  const lastSaved = useRef(initialPreferences);
 
-  const loadFiles = async (inputFiles) => {
-    setError("");
+  useEffect(() => {
+    let mounted = true;
+    readLibrary().then(({ chats, preferences: saved }) => {
+      if (!mounted) return;
+      const restored = { ...initialPreferences, ...saved };
+      lastSaved.current = restored;
+      setStoredChats(chats);
+      setPreferences(restored);
+    }).catch(() => {
+      if (!mounted) return;
+      persistence.current = false;
+      setNotice({ text: "Local storage is unavailable. You can still view chats in this tab.", error: true });
+    }).finally(() => {
+      if (mounted) setReady(true);
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !persistence.current || preferences === lastSaved.current) return;
+    savePreferences(preferences).then(() => { lastSaved.current = preferences; }).catch(() => {
+      setNotice({ text: "The library couldn’t save your changes in this browser.", error: true });
+    });
+  }, [preferences, ready]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = preferences.theme;
+  }, [preferences.theme]);
+
+  useEffect(() => {
+    if (!notice || notice.error) return undefined;
+    const timeout = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
+  const chats = useMemo(() => storedChats.map(chat => {
+    const saved = preferences.chats[chat.id];
+    const entry = {
+      ...chat,
+      name: chat.title,
+      sender: chat.participants[0],
+      lastMessage: chat.messages.findLast(message => !message.isSystem) || chat.messages.at(-1),
+      ...saved
+    };
+    if (!entry.participants.includes(entry.sender)) entry.sender = entry.participants[0];
+    return entry;
+  }).sort((a, b) =>
+    (b.pinnedAt || 0) - (a.pinnedAt || 0) ||
+    (b.lastMessage?.timestamp?.getTime() || b.importedAt) - (a.lastMessage?.timestamp?.getTime() || a.importedAt) ||
+    b.importedAt - a.importedAt
+  ), [storedChats, preferences.chats]);
+
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const chat = chats.find(entry => entry.id === activeId);
+  const removal = /^(clear|delete):(.+)$/.exec(modal || "");
+  const removalChat = removal && chats.find(entry => entry.id === removal[2]);
+  const deleting = removal?.[1] === "delete";
+  const previewMessage = modal?.startsWith("preview:") ? chat?.messages[Number(modal.slice(8))] : null;
+  const previewFile = previewMessage ? attachmentFile(chat, previewMessage) : null;
+  const archivedCount = chats.filter(entry => entry.archived).length;
+  const term = query.trim().toLowerCase();
+  const visibleChats = chats.filter(entry => {
+    const inFolder = folder === "archive" ? entry.archived : !entry.archived && (folder === "all" || entry.listIds?.includes(folder));
+    return inFolder && (!term || [entry.name, entry.sourceName, ...entry.participants].some(value => value.toLowerCase().includes(term)));
+  });
+
+  function openChat(id) {
+    if (id === activeId && id) return;
+    setJump(null);
+    closeMenu();
+    if (id) go({ ...libraryRoute, chatId: id }, Boolean(activeId) && !details);
+    else returnTo(libraryRoute);
+  }
+
+  function openDetails(view) {
+    const next = { ...route, details: view, dialog: null };
+    if (!view || view === "info") {
+      returnTo(next, !view);
+    } else {
+      if (!details) go({ ...next, details: "info" });
+      go(next, sharedViews.includes(view) && sharedViews.includes(details));
+    }
+  }
+
+  function setModal(dialog) {
+    if (dialog) go({ ...route, dialog });
+    else returnTo({ ...route, dialog: null });
+  }
+
+  function navigatePreviewMedia(direction) {
+    for (let index = previewMessage.id + direction; index >= 0 && index < chat.messages.length; index += direction) {
+      const message = chat.messages[index];
+      const { attachmentType } = message;
+      if ((attachmentType === "image" || attachmentType === "video") && attachmentFile(chat, message)) {
+        go({ ...route, dialog: `preview:${message.id}` }, true);
+        return;
+      }
+    }
+  }
+
+  function selectFolder(id) {
+    setFolder(id);
+    closeMenu();
+  }
+
+  function updateChat(id, values) {
+    setPreferences(current => ({
+      ...current,
+      chats: { ...current.chats, [id]: { ...current.chats[id], ...values } }
+    }));
+  }
+
+  function chooseFiles() {
+    if (ready && !chatOperationRunning.current) picker.current.click();
+  }
+
+  async function loadFiles(uploaded) {
+    if (!ready || chatOperationRunning.current || !uploaded.length) return;
+    const sources = uploaded.filter(file => /\.(zip|txt)$/i.test(file.name));
+    if (!sources.length) {
+      setNotice({ text: "Choose a WhatsApp export in .zip or .txt format.", error: true });
+      return;
+    }
+    const media = uploaded.filter(file => !sources.includes(file));
+    const imported = [];
+    const failures = [];
+    let unsaved = false;
+
+    chatOperationRunning.current = true;
+    setBusy(true);
+    setNotice(null);
     try {
-      let txtFile = inputFiles.find(f => f.name.toLowerCase().endsWith(".txt"));
-      let mediaFiles = inputFiles.filter(f => !f.name.toLowerCase().endsWith(".txt") && !f.name.toLowerCase().endsWith(".zip"));
-
-      const zip = inputFiles.find(f => f.name.toLowerCase().endsWith(".zip"));
-      if (zip) {
-        // JSZip is used for reliable client-side ZIP support across browsers.
-        const { default: JSZip } = await import("jszip");
-        const archive = await JSZip.loadAsync(zip);
-        for (const entry of Object.values(archive.files)) {
-          if (!entry.dir) {
-            const blob = await entry.async("blob");
-            const file = new File([blob], entry.name.split("/").pop(), { type: blob.type || "" });
-            if (file.name.toLowerCase().endsWith(".txt") && !txtFile) txtFile = file;
-            else mediaFiles.push(file);
+      for (const source of sources) {
+        try {
+          const newChat = await importChat(source, media);
+          if (persistence.current) {
+            try {
+              await saveChat(newChat);
+            } catch {
+              unsaved = true;
+            }
           }
+          imported.push(newChat);
+        } catch (error) {
+          failures.push(`${source.name} — ${error.message}`);
         }
       }
 
-      if (!txtFile) throw new Error("No .txt chat export was found.");
-      const raw = await txtFile.text();
-      const parsed = parseWhatsAppText(raw);
-      if (!parsed.messages.length) {
-        throw new Error("The file was read, but no WhatsApp-style messages were detected.");
+      if (imported.length) {
+        setStoredChats(current => [...current, ...imported]);
+        setFolder("all");
+        setQuery("");
+        openChat(imported[0].id);
       }
 
-      setChat({
-        ...parsed,
-        title: detectTitle([txtFile, ...mediaFiles], parsed),
-        mediaMap: buildMediaMap(mediaFiles),
-        rawSize: txtFile.size,
-        sourceName: txtFile.name
-      });
-      setSearch("");
-      setSender(parsed.participants[0] || null);
-    } catch (err) {
-      console.error(err);
-      setError(err.message || "Could not read this export.");
+      if (failures.length || unsaved || !persistence.current) {
+        const issues = [...failures, ...(unsaved || !persistence.current ? ["Some chats are available only until you close this tab."] : [])];
+        setNotice({ text: issues.join(" "), error: true });
+      }
+    } finally {
+      chatOperationRunning.current = false;
+      setBusy(false);
     }
-  };
+  }
 
-  const filteredMessages = useMemo(() => {
-    if (!chat) return [];
-    const query = search.trim().toLowerCase();
-    if (!query) return chat.messages;
-    return chat.messages.filter(m =>
-      [m.author, m.text, m.attachmentName].filter(Boolean).some(v => v.toLowerCase().includes(query))
-    );
-  }, [chat, search]);
+  function chooseZip(mode) {
+    if (chatOperationRunning.current || !chat) return;
+    zipSelection.current = { mode, chatId: chat.id };
+    zipPicker.current.click();
+  }
 
-  if (!chat) {
-    return (
-      <div className="app-shell landing">
-        <DropZone onFiles={loadFiles} />
-        {error && <div className="error-toast">{error}</div>}
-      </div>
-    );
+  async function saveUpdatedExport(current, incoming, mode) {
+    const updated = updateChatExport(current, incoming, mode);
+    if (updated === current) {
+      setNotice({ text: "No new messages in this export.", error: false });
+      return;
+    }
+    if (persistence.current) await saveChat(updated);
+    setStoredChats(entries => entries.map(entry => entry.id === current.id ? updated : entry));
+    setJump(null);
+    const added = updated.messages.length - current.messages.length;
+    setNotice({
+      text: mode === "replace" ? "Chat replaced." : `${added.toLocaleString()} ${added === 1 ? "message added" : "messages added"}.`,
+      error: false
+    });
+  }
+
+  async function readZip(file) {
+    const target = zipSelection.current;
+    zipSelection.current = null;
+    if (!file || !target || chatOperationRunning.current) return;
+    if (!/\.zip$/i.test(file.name)) {
+      setNotice({ text: "Choose a WhatsApp .zip export.", error: true });
+      return;
+    }
+    const current = storedChats.find(entry => entry.id === target.chatId);
+    if (!current) return;
+
+    chatOperationRunning.current = true;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const incoming = await importChat(file);
+      if (target.mode === "replace") {
+        setReplacement({ current, incoming });
+        setModal("replace");
+      } else {
+        await saveUpdatedExport(current, incoming, target.mode);
+      }
+    } catch (error) {
+      setNotice({ text: `${file.name} — ${error.message || "The chat couldn’t be updated."}`, error: true });
+    } finally {
+      chatOperationRunning.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function replaceExport() {
+    if (!replacement || chatOperationRunning.current) return;
+    chatOperationRunning.current = true;
+    setBusy(true);
+    try {
+      await saveUpdatedExport(replacement.current, replacement.incoming, "replace");
+      setReplacement(null);
+      setModal(null);
+    } catch (error) {
+      setReplacement({ ...replacement, error: error.message || "The chat couldn’t be saved." });
+    } finally {
+      chatOperationRunning.current = false;
+      setBusy(false);
+    }
+  }
+
+  function requestChatRemoval(id, action) {
+    if (chatOperationRunning.current) return;
+    setRemovalError("");
+    setModal(`${action}:${id}`);
+  }
+
+  async function confirmChatRemoval() {
+    if (!removalChat || chatOperationRunning.current) return;
+    const id = removalChat.id;
+    chatOperationRunning.current = true;
+    setBusy(true);
+    setRemovalError("");
+
+    try {
+      if (deleting) {
+        if (persistence.current) await deleteChat(id);
+        setStoredChats(entries => entries.filter(entry => entry.id !== id));
+        setPreferences(current => {
+          if (!current.chats[id]) return current;
+          const chatPreferences = { ...current.chats };
+          delete chatPreferences[id];
+          return { ...current, chats: chatPreferences };
+        });
+      } else {
+        const cleared = clearChatExport(removalChat);
+        if (persistence.current) await saveChat(cleared);
+        setStoredChats(entries => entries.map(entry => entry.id === id ? cleared : entry));
+      }
+      setJump(current => current?.chatId === id ? null : current);
+
+      const currentRoute = getCurrentRoute();
+      if (deleting && currentRoute.chatId === id) returnTo(libraryRoute);
+      else if (currentRoute.dialog === modal) returnTo({ ...currentRoute, dialog: null });
+      setNotice({ text: deleting ? "Chat deleted." : "Chat cleared.", error: false });
+    } catch {
+      const text = deleting ? "Couldn’t delete this chat. Try again." : "Couldn’t clear this chat. Try again.";
+      if (getCurrentRoute().dialog === modal) setRemovalError(text);
+      else setNotice({ text, error: true });
+    } finally {
+      chatOperationRunning.current = false;
+      setBusy(false);
+    }
+  }
+
+  function pinChat(entry) {
+    if (!entry.pinnedAt && chats.filter(item => item.pinnedAt && !item.archived).length >= 3) {
+      setNotice({ text: "You can pin up to 3 chats. Unpin a chat to make room.", error: false });
+      return;
+    }
+    updateChat(entry.id, { pinnedAt: entry.pinnedAt ? null : Date.now() });
+  }
+
+  function archiveChat(entry) {
+    updateChat(entry.id, { archived: !entry.archived, pinnedAt: null });
+    if (entry.id === activeId && !entry.archived) openChat(null);
+  }
+
+  function toggleMembership(entry, listId) {
+    const ids = entry.listIds || [];
+    updateChat(entry.id, { listIds: ids.includes(listId) ? ids.filter(id => id !== listId) : [...ids, listId] });
+  }
+
+  function createList(name) {
+    const id = `list-${crypto.getRandomValues(new Uint32Array(2)).join("-")}`;
+    setPreferences(current => ({ ...current, lists: [...current.lists, { id, name }] }));
+    setQuery("");
+    selectFolder(id);
+    setModal(null);
+  }
+
+  function clampWidth(width) {
+    const maxWidth = Math.min(maxSidebarWidth, Math.floor(window.innerWidth * 0.44));
+    return Math.min(maxWidth, Math.max(minSidebarWidth, width));
+  }
+
+  function finishResize() {
+    if (!resize.current) return;
+    const { width } = resize.current;
+    resize.current = null;
+    workspace.current.style.removeProperty("--live-sidebar-width");
+    setPreferences(current => current.sidebarWidth === width ? current : { ...current, sidebarWidth: width });
+    setResizing(false);
   }
 
   return (
-    <div className="app-shell">
-      <div className="viewer">
-        <ChatHeader
-          title={chat.title}
-          messages={chat.messages}
-          participants={chat.participants}
-          sender={sender}
-          onTogglePov={() => {
-            if (chat.participants.length > 1) {
-              setSender(current => {
-                const index = chat.participants.indexOf(current);
-                return chat.participants[(index + 1) % chat.participants.length];
-              });
-            }
+    <div className={`app-shell${chat ? " has-open-chat" : ""}`} onDragEnter={e => {
+      if (!e.dataTransfer.types.includes("Files")) return;
+      e.preventDefault();
+      dragDepth.current++;
+      setDragging(true);
+    }} onDragOver={e => {
+      if (!e.dataTransfer.types.includes("Files")) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = ready && !busy ? "copy" : "none";
+    }} onDragLeave={() => {
+      if (dragDepth.current > 0 && --dragDepth.current === 0) setDragging(false);
+    }} onDrop={e => {
+      if (!e.dataTransfer.files.length && !dragDepth.current) return;
+      e.preventDefault();
+      dragDepth.current = 0;
+      setDragging(false);
+      loadFiles(Array.from(e.dataTransfer.files));
+    }}>
+      <header className="topbar">
+        <BrandButton onClick={() => openChat(null)} />
+        <button className="button secondary header-import" onClick={chooseFiles} disabled={!ready || busy}>
+          <Import size={17} />
+          <span>{busy && !removal ? "Importing…" : "Import chat"}</span>
+        </button>
+        <IconButton label="Settings" onClick={() => setModal("settings")}><Settings size={19} /></IconButton>
+        <input type="file" ref={picker} accept=".zip,.txt,application/zip,text/plain" multiple hidden onChange={e => {
+          loadFiles(Array.from(e.target.files));
+          e.target.value = "";
+        }} />
+      </header>
+      <input type="file" ref={zipPicker} hidden accept=".zip,application/zip" onChange={e => {
+        readZip(e.target.files[0]);
+        e.target.value = "";
+      }} />
+
+      <div className={`workspace${chat ? " has-chat" : ""}${chat && details ? " has-details" : ""}${resizing ? " is-resizing" : ""}`} ref={workspace}
+        style={{ "--sidebar-width": `${preferences.sidebarWidth}px` }}>
+        <Sidebar chats={chats} visibleChats={visibleChats} archivedCount={archivedCount} folder={folder} setFolder={selectFolder} query={query} setQuery={value => { setQuery(value); closeMenu(); }}
+          lists={preferences.lists} ready={ready} busy={busy} activeId={activeId} onOpen={openChat} onImport={chooseFiles} onNewList={() => setModal("list")} menu={menu} setMenu={setMenu}
+          closeMenu={closeMenu} onPin={pinChat} onArchive={archiveChat} onMembership={toggleMembership} onRemove={requestChatRemoval} />
+        <div className="sidebar-divider" />
+        <div className="sidebar-resizer" role="separator" tabIndex={0} aria-label="Resize chat sidebar" aria-orientation="vertical"
+          aria-controls="chat-library" aria-valuemin={minSidebarWidth} aria-valuemax={maxSidebarWidth} aria-valuenow={preferences.sidebarWidth}
+          onPointerDown={e => {
+            if (e.button !== 0) return;
+            closeMenu();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const width = workspace.current.querySelector(".sidebar").getBoundingClientRect().width;
+            resize.current = { x: e.clientX, initial: width, width };
+            setResizing(true);
           }}
-          onClose={() => setChat(null)}
-          onSearch={() => document.querySelector(".search-input")?.focus()}
-        />
-        <div className="toolbar">
-          <div className="search-box">
-            <Search size={16} />
-            <input
-              className="search-input"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search messages…"
-            />
-            {search && <button onClick={() => setSearch("")}><X size={15} /></button>}
-          </div>
-          <span className="result-count">
-            {search ? `${filteredMessages.length.toLocaleString()} matches` : `${formatBytes(chat.rawSize)} text`}
-          </span>
-        </div>
+          onPointerMove={e => {
+            if (!resize.current) return;
+            const { x, initial } = resize.current;
+            resize.current.width = clampWidth(initial + e.clientX - x);
+            workspace.current.style.setProperty("--live-sidebar-width", `${resize.current.width}px`);
+          }}
+          onLostPointerCapture={finishResize}
+          onKeyDown={e => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+            e.preventDefault();
+            const current = workspace.current.querySelector(".sidebar").getBoundingClientRect().width;
+            const width = { ArrowLeft: current - 16, ArrowRight: current + 16, Home: minSidebarWidth, End: maxSidebarWidth }[e.key];
+            setPreferences(saved => ({ ...saved, sidebarWidth: clampWidth(width) }));
+          }} />
 
-        <div className="chat-canvas">
-          <div className="chat-pattern" />
-          <Virtuoso
-            className="message-list"
-            data={filteredMessages}
-            initialTopMostItemIndex={Math.max(0, filteredMessages.length - 1)}
-            followOutput="auto"
-            itemContent={(_, message) => {
-              const previous = filteredMessages[_ - 1];
-              const showDate = !previous || formatDate(previous) !== formatDate(message);
-              const own = message.author === sender;
-              return (
-                <React.Fragment key={message.id}>
-                  {showDate && <div className="date-divider"><span>{formatDate(message)}</span></div>}
-                  <MessageBubble
-                    message={message}
-                    own={own}
-                    mediaMap={chat.mediaMap}
-                    onImage={(url, name) => setLightbox({ url, name })}
-                  />
-                </React.Fragment>
-              );
-            }}
-          />
-        </div>
+        {chat ? (
+          <Conversation key={`${chat.id}:${chat.revision || 0}`} chat={chat} details={details} onDetails={openDetails} onClose={() => openChat(null)} onPreview={id => setModal(`preview:${id}`)} onZip={chooseZip} busy={busy}
+            onRemove={action => requestChatRemoval(chat.id, action)}
+            onSender={() => updateChat(chat.id, { sender: chat.participants[(chat.participants.indexOf(chat.sender) + 1) % chat.participants.length] })} jump={jump?.chatId === chat.id ? jump : null} />
+        ) : <ImportPane dragging={dragging} onChoose={chooseFiles} busy={busy} ready={ready} hasChats={Boolean(chats.length)} />}
 
-        <footer className="status-bar">
-          <span><Archive size={14} /> {chat.sourceName}</span>
-          <span>{chat.participants.length} participant{chat.participants.length === 1 ? "" : "s"}</span>
-        </footer>
+        {chat && details && <ChatDetails key={`${chat.id}:${chat.revision || 0}`} chat={chat} view={details} onView={openDetails} onEdit={() => setModal("profile")} onProfilePhoto={() => setModal("profile-photo")} onPreview={id => setModal(`preview:${id}`)} onJump={id => {
+          setJump({ id, chatId: chat.id });
+          if (window.matchMedia("(max-width: 1120px)").matches) openDetails(null);
+        }} />}
       </div>
 
-      {lightbox && (
-        <div className="lightbox" onClick={() => setLightbox(null)}>
-          <button className="lightbox-close" onClick={() => setLightbox(null)}><X /></button>
-          <img src={lightbox.url} alt={lightbox.name} onClick={e => e.stopPropagation()} />
+      {dragging && chat && <div className="drop-overlay"><div><ArrowUpToLine size={24} /> Drop to import a chat</div></div>}
+      {notice && <div className={`notice${notice.error ? " notice-error" : ""}`} role={notice.error ? "alert" : "status"}>
+        <span>{notice.text}</span><IconButton label="Dismiss notification" onClick={() => setNotice(null)}><X size={17} /></IconButton>
+      </div>}
+      {modal === "list" && <NewList lists={preferences.lists} onClose={() => setModal(null)} onCreate={createList} />}
+      {modal === "profile" && chat && <EditProfile chat={chat} onClose={() => setModal(null)} onSave={profile => { updateChat(chat.id, profile); setModal(null); }} />}
+      {modal === "settings" && <ViewerSettings theme={preferences.theme} onChange={theme => setPreferences(current => ({ ...current, theme }))} onClose={() => setModal(null)} />}
+      {removalChat && <ChatRemovalDialog name={removalChat.name} deleting={deleting} busy={busy} error={removalError} onClose={() => setModal(null)} onConfirm={confirmChatRemoval} />}
+      {modal === "replace" && replacement && chat?.id === replacement.current.id && <Dialog label="Replace chat?" role="alertdialog" onClose={() => { if (!busy) setModal(null); }}>
+        <div className="dialog-content">
+          <div className="dialog-heading"><h2>Replace chat?</h2></div>
+          <p className="dialog-copy">Replace the current messages and attachments with those from <strong>{replacement.incoming.sourceName}</strong>?</p>
+          {replacement.error && <p className="field-error" role="alert">{replacement.error}</p>}
+          <div className="dialog-actions">
+            <button className="button secondary" autoFocus disabled={busy} onClick={() => setModal(null)}>Cancel</button>
+            <button className="button primary" disabled={busy} onClick={replaceExport}>{busy ? "Replacing…" : "Replace chat"}</button>
+          </div>
         </div>
-      )}
+      </Dialog>}
+      {previewFile && <Preview preview={{ file: previewFile, type: previewMessage.attachmentType }} onClose={() => setModal(null)}
+        onNavigateMedia={navigatePreviewMedia} />}
+      {modal === "profile-photo" && chat?.photo && <Preview preview={{ file: chat.photo, type: "image" }} label={`Profile picture for ${chat.name}`} onClose={() => setModal(null)} />}
     </div>
   );
 }

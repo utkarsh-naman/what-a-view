@@ -1,10 +1,11 @@
-# WhatsApp Chat Viewer
+# WhatsZip
 
 A local-only React/Vite viewer for WhatsApp exported chats.
 
 ## Features
 
 - Drag & drop `.zip` or `.txt` WhatsApp exports.
+- Extend a conversation with another ZIP. Matching messages are skipped one-for-one by sender, timestamp, and text.
 - Reads ZIP exports in the browser; no upload/server required.
 - Parses common Android and iOS WhatsApp text-export formats.
 - Renders a WhatsApp-style conversation.

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+<svg width="800px" height="800px" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+
+<defs>
+
+<path id="a" d="M1023.941 765.153c0 5.606-.171 17.766-.508 27.159-.824 22.982-2.646 52.639-5.401 66.151-4.141 20.306-10.392 39.472-18.542 55.425-9.643 18.871-21.943 35.775-36.559 50.364-14.584 14.56-31.472 26.812-50.315 36.416-16.036 8.172-35.322 14.426-55.744 18.549-13.378 2.701-42.812 4.488-65.648 5.3-9.402.336-21.564.505-27.15.505l-504.226-.081c-5.607 0-17.765-.172-27.158-.509-22.983-.824-52.639-2.646-66.152-5.4-20.306-4.142-39.473-10.392-55.425-18.542-18.872-9.644-35.775-21.944-50.364-36.56-14.56-14.584-26.812-31.471-36.415-50.314-8.174-16.037-14.428-35.323-18.551-55.744-2.7-13.378-4.487-42.812-5.3-65.649-.334-9.401-.503-21.563-.503-27.148l.08-504.228c0-5.607.171-17.766.508-27.159.825-22.983 2.646-52.639 5.401-66.151 4.141-20.306 10.391-39.473 18.542-55.426C34.154 93.24 46.455 76.336 61.07 61.747c14.584-14.559 31.472-26.812 50.315-36.416 16.037-8.172 35.324-14.426 55.745-18.549 13.377-2.701 42.812-4.488 65.648-5.3 9.402-.335 21.565-.504 27.149-.504l504.227.081c5.608 0 17.766.171 27.159.508 22.983.825 52.638 2.646 66.152 5.401 20.305 4.141 39.472 10.391 55.425 18.542 18.871 9.643 35.774 21.944 50.363 36.559 14.559 14.584 26.812 31.471 36.415 50.315 8.174 16.037 14.428 35.323 18.551 55.744 2.7 13.378 4.486 42.812 5.3 65.649.335 9.402.504 21.564.504 27.15l-.082 504.226z"/>
+
+</defs>
+
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="512.001" y1=".978" x2="512.001" y2="1025.023">
+
+<stop offset="0" stop-color="#61fd7d"/>
+
+<stop offset="1" stop-color="#2bb826"/>
+
+</linearGradient>
+
+  <defs>
+    <clipPath id="zip-icon-clip">
+      <use xlink:href="#a"/>
+    </clipPath>
+
+    <linearGradient id="zip-fabric" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#394346"/>
+      <stop offset=".38" stop-color="#272e31"/>
+      <stop offset=".73" stop-color="#1d2427"/>
+      <stop offset="1" stop-color="#343d40"/>
+    </linearGradient>
+    <linearGradient id="zip-tape" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#2d363a"/>
+      <stop offset=".17" stop-color="#465154"/>
+      <stop offset=".47" stop-color="#151b1e"/>
+      <stop offset=".53" stop-color="#151b1e"/>
+      <stop offset=".83" stop-color="#465154"/>
+      <stop offset="1" stop-color="#2d363a"/>
+    </linearGradient>
+    <linearGradient id="zip-steel" gradientUnits="userSpaceOnUse" x1="0" y1="-6" x2="0" y2="6">
+      <stop stop-color="#f3f7f7"/>
+      <stop offset=".28" stop-color="#c1cbd0"/>
+      <stop offset=".56" stop-color="#909ea5"/>
+      <stop offset=".84" stop-color="#6b787e"/>
+      <stop offset="1" stop-color="#a6b3b8"/>
+    </linearGradient>
+    <linearGradient id="zip-slider-steel" gradientUnits="userSpaceOnUse" x1="468" y1="398" x2="553" y2="465">
+      <stop stop-color="#f0f5f5"/>
+      <stop offset=".31" stop-color="#8e9ca2"/>
+      <stop offset=".53" stop-color="#e1eaeb"/>
+      <stop offset=".77" stop-color="#a7b3b7"/>
+      <stop offset="1" stop-color="#515f65"/>
+    </linearGradient>
+    <linearGradient id="zip-pull-steel" gradientUnits="userSpaceOnUse" x1="490" y1="445" x2="530" y2="571">
+      <stop stop-color="#f0f5f5"/>
+      <stop offset=".32" stop-color="#abb8bd"/>
+      <stop offset=".66" stop-color="#dce4e7"/>
+      <stop offset="1" stop-color="#748188"/>
+    </linearGradient>
+
+    <pattern id="zip-weave" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M-2 2 2-2M-2 10 10-2M6 10 10 6" fill="none" stroke="#d0d8d8" stroke-opacity=".11" stroke-width="1"/>
+      <path d="M-2-2 10 10M6-2 10 2M-2 6 2 10" fill="none" stroke="#060a0c" stroke-opacity=".24" stroke-width="1"/>
+    </pattern>
+
+    <path id="zip-flap" d="M88 -50 C147 60 190 224 278 308 C353 379 456 363 512 410 V1060 H-40 V-50 Z"/>
+    <path id="zip-open-track" d="M88 -50 C147 60 190 224 278 308 C353 379 456 363 512 410"/>
+    <g id="zip-tooth">
+      <path d="M-32-5.5H-7.5Q-4-5.5-2-3.4H6Q9-3.4 9-.4Q9 2.9 6 2.9H-2Q-4 5.5-7.5 5.5H-32Q-35 5.5-35 2.5V-2.5Q-35-5.5-32-5.5Z"
+        fill="url(#zip-steel)" stroke="#293135" stroke-width="1.1"/>
+      <path d="M-31-3.2H-8" fill="none" stroke="#fff" stroke-opacity=".53" stroke-width="1" stroke-linecap="round"/>
+      <path d="M-28-3.2V3.2" fill="none" stroke="#2e3b41" stroke-opacity=".4" stroke-width="1.4"/>
+    </g>
+    <pattern id="zip-closed-teeth" width="80" height="22" patternUnits="userSpaceOnUse" x="472" y="408">
+      <use xlink:href="#zip-tooth" transform="translate(36 5.5)"/>
+      <use xlink:href="#zip-tooth" transform="translate(44 16.5) scale(-1 1)"/>
+    </pattern>
+
+    <g id="zip-flap-surface">
+      <use xlink:href="#zip-flap" fill="url(#zip-fabric)"/>
+      <use xlink:href="#zip-flap" fill="url(#zip-weave)"/>
+      <path d="M38-30C68 137 193 307 319 355C248 316 125 185 76-30Z" fill="#96a7a8" opacity=".045"/>
+      <path d="M-30 995C117 941 325 960 460 1009C261 982 113 1000-30 1044Z" fill="#070a0b" opacity=".17"/>
+    </g>
+    <g id="zip-open-side">
+      <use xlink:href="#zip-open-track" transform="translate(5 6)" fill="none" stroke="#07120e" stroke-opacity=".35" stroke-width="29"/>
+      <use xlink:href="#zip-open-track" transform="translate(-18)" fill="none" stroke="#12181b" stroke-width="55"/>
+      <use xlink:href="#zip-open-track" transform="translate(-18)" fill="none" stroke="#3a4549" stroke-width="47"/>
+      <use xlink:href="#zip-open-track" transform="translate(-18)" fill="none" stroke="url(#zip-weave)" stroke-width="45"/>
+      <use xlink:href="#zip-open-track" transform="translate(-36)" fill="none" stroke="#8c999b" stroke-opacity=".65" stroke-width="2.1" stroke-dasharray="4 7" stroke-linecap="round"/>
+      <use xlink:href="#zip-open-track" fill="none" stroke="#192124" stroke-width="14"/>
+      <use xlink:href="#zip-tooth" transform="translate(111.45 -2.22) rotate(-24.55)"/>
+      <use xlink:href="#zip-tooth" transform="translate(120.32 17.63) rotate(-23.70)"/>
+      <use xlink:href="#zip-tooth" transform="translate(129.11 37.96) rotate(-23.14)"/>
+      <use xlink:href="#zip-tooth" transform="translate(137.33 57.36) rotate(-22.86)"/>
+      <use xlink:href="#zip-tooth" transform="translate(146.13 78.29) rotate(-22.81)"/>
+      <use xlink:href="#zip-tooth" transform="translate(154.46 98.03) rotate(-22.98)"/>
+      <use xlink:href="#zip-tooth" transform="translate(163.49 119.09) rotate(-23.41)"/>
+      <use xlink:href="#zip-tooth" transform="translate(172.12 138.75) rotate(-24.03)"/>
+      <use xlink:href="#zip-tooth" transform="translate(180.98 158.21) rotate(-24.88)"/>
+      <use xlink:href="#zip-tooth" transform="translate(190.71 178.64) rotate(-26.05)"/>
+      <use xlink:href="#zip-tooth" transform="translate(200.80 198.61) rotate(-27.52)"/>
+      <use xlink:href="#zip-tooth" transform="translate(211.31 218.00) rotate(-29.30)"/>
+      <use xlink:href="#zip-tooth" transform="translate(222.27 236.69) rotate(-31.44)"/>
+      <use xlink:href="#zip-tooth" transform="translate(233.76 254.56) rotate(-33.97)"/>
+      <use xlink:href="#zip-tooth" transform="translate(246.60 272.50) rotate(-37.12)"/>
+      <use xlink:href="#zip-tooth" transform="translate(260.98 290.17) rotate(-41.05)"/>
+      <use xlink:href="#zip-tooth" transform="translate(276.25 306.31) rotate(-45.64)"/>
+      <use xlink:href="#zip-tooth" transform="translate(292.57 320.48) rotate(-52.11)"/>
+      <use xlink:href="#zip-tooth" transform="translate(310.13 332.62) rotate(-58.25)"/>
+      <use xlink:href="#zip-tooth" transform="translate(329.93 343.42) rotate(-64.13)"/>
+      <use xlink:href="#zip-tooth" transform="translate(350.18 352.14) rotate(-68.94)"/>
+      <use xlink:href="#zip-tooth" transform="translate(370.66 359.22) rotate(-72.56)"/>
+      <use xlink:href="#zip-tooth" transform="translate(391.97 365.35) rotate(-74.99)"/>
+      <use xlink:href="#zip-tooth" transform="translate(413.02 370.74) rotate(-76.01)"/>
+      <use xlink:href="#zip-tooth" transform="translate(434.34 376.11) rotate(-75.47)"/>
+      <use xlink:href="#zip-tooth" transform="translate(455.55 382.04) rotate(-72.99)"/>
+      <use xlink:href="#zip-tooth" transform="translate(476.21 389.29) rotate(-68.08)"/>
+      <use xlink:href="#zip-tooth" transform="translate(496.43 399.10) rotate(-59.83)"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#zip-icon-clip)">
+    <use xlink:href="#a" overflow="visible" fill="url(#b)"/>
+    <g>
+      <path fill="#FFF" d="M783.302 243.246c-69.329-69.387-161.529-107.619-259.763-107.658-202.402 0-367.133 164.668-367.214 367.072-.026 64.699 16.883 127.854 49.017 183.522l-52.096 190.229 194.665-51.047c53.636 29.244 114.022 44.656 175.482 44.682h.151c202.382 0 367.128-164.688 367.21-367.094.039-98.087-38.121-190.319-107.452-259.706zM523.544 808.047h-.125c-54.767-.021-108.483-14.729-155.344-42.529l-11.146-6.612-115.517 30.293 30.834-112.592-7.259-11.544c-30.552-48.579-46.688-104.729-46.664-162.379.066-168.229 136.985-305.096 305.339-305.096 81.521.031 158.154 31.811 215.779 89.482s89.342 134.332 89.312 215.859c-.066 168.243-136.984 305.118-305.209 305.118zm167.415-228.515c-9.177-4.591-54.286-26.782-62.697-29.843-8.41-3.062-14.526-4.592-20.645 4.592-6.115 9.182-23.699 29.843-29.053 35.964-5.352 6.122-10.704 6.888-19.879 2.296-9.176-4.591-38.74-14.277-73.786-45.526-27.275-24.319-45.691-54.359-51.043-63.543-5.352-9.183-.569-14.146 4.024-18.72 4.127-4.109 9.175-10.713 13.763-16.069 4.587-5.355 6.117-9.183 9.175-15.304 3.059-6.122 1.529-11.479-.765-16.07-2.293-4.591-20.644-49.739-28.29-68.104-7.447-17.886-15.013-15.466-20.645-15.747-5.346-.266-11.469-.322-17.585-.322s-16.057 2.295-24.467 11.478-32.113 31.374-32.113 76.521c0 45.147 32.877 88.764 37.465 94.885 4.588 6.122 64.699 98.771 156.741 138.502 21.892 9.45 38.982 15.094 52.308 19.322 21.98 6.979 41.982 5.995 57.793 3.634 17.628-2.633 54.284-22.189 61.932-43.615 7.646-21.427 7.646-39.791 5.352-43.617-2.294-3.826-8.41-6.122-17.585-10.714z"/>
+    </g>
+
+    <g id="zippered-cover">
+      <use xlink:href="#zip-flap-surface"/>
+      <use xlink:href="#zip-flap-surface" transform="translate(1024) scale(-1 1)"/>
+
+      <use xlink:href="#zip-open-side"/>
+      <use xlink:href="#zip-open-side" transform="translate(1024) scale(-1 1)"/>
+
+      <path d="M460 415V1050H564V415Z" fill="#13191b" opacity=".65"/>
+      <path d="M465 412V1050H559V412Z" fill="url(#zip-tape)"/>
+      <path d="M465 412V1050H559V412Z" fill="url(#zip-weave)"/>
+      <path d="M473 424V1050M551 424V1050" fill="none" stroke="#a3afb1" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 7"/>
+      <path d="M508 412V1050H516V412Z" fill="#151b1d"/>
+      <rect x="472" y="408" width="80" height="640" fill="url(#zip-closed-teeth)"/>
+
+      <g id="zip-slider">
+        <path d="M480 415Q480 397 497 391H527Q544 397 548 415L543 456Q541 469 530 472H494Q482 469 481 456Z"
+          transform="translate(4 7)" fill="#101719" opacity=".65"/>
+        <path d="M480 415Q480 397 497 391H527Q544 397 548 415L543 456Q541 469 530 472H494Q482 469 481 456Z"
+          fill="url(#zip-slider-steel)" stroke="#263135" stroke-width="3"/>
+        <path d="M485 414Q487 400 499 397H526Q538 402 542 414L538 452Q537 463 527 465H496Q487 463 486 451Z"
+          fill="none" stroke="#edf3f3" stroke-opacity=".62" stroke-width="1.8"/>
+        <path d="M497 414Q512 405 527 414V442Q512 450 497 442Z" fill="#46535a" stroke="#283339" stroke-width="2"/>
+        <path d="M500 414Q512 409 524 414" fill="none" stroke="#eef4f4" stroke-opacity=".7" stroke-width="2"/>
+
+        <path d="M493 441Q493 431 504 429H520Q531 431 531 441L538 552Q539 568 523 573H501Q485 568 486 552Z
+          M505 514Q499 514 499 520L497 546Q497 553 504 554H520Q527 553 527 546L525 520Q525 514 519 514Z"
+          transform="translate(4 6)" fill="#0a0d0e" fill-rule="evenodd" opacity=".58"/>
+        <path d="M493 441Q493 431 504 429H520Q531 431 531 441L538 552Q539 568 523 573H501Q485 568 486 552Z
+          M505 514Q499 514 499 520L497 546Q497 553 504 554H520Q527 553 527 546L525 520Q525 514 519 514Z"
+          fill="url(#zip-pull-steel)" fill-rule="evenodd" stroke="#364248" stroke-width="2.7"/>
+        <path d="M490 552 497 442Q498 435 505 434H519M501 568H522Q532 565 534 556"
+          fill="none" stroke="#f5f8f8" stroke-opacity=".72" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M502 552Q503 554 507 554H518Q523 554 525 550" fill="none" stroke="#f8fbfb" stroke-opacity=".77" stroke-width="1.6"/>
+      </g>
+    </g>
+  </g>
+</svg>

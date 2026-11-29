@@ -1,0 +1,974 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="720" height="880" viewBox="0 0 720 880" role="img" aria-labelledby="title">
+  <title id="title">Dark chat wallpaper with hand-drawn doodles</title>
+  <defs>
+    <!-- Everyday objects, small adventures, and chat symbols -->
+    <g id="rocket">
+      <path d="M18 40C20 22 32 11 53 9c0 21-12 34-30 37l-5-6Z M39 12c3 6 7 10 13 13 M22 27c-8 0-14 6-16 14l12-1 M35 42c0 8-5 14-12 17l1-13 M16 46c-6 0-10 5-11 12 7-1 12-4 13-9"/>
+      <circle cx="37" cy="26" r="5"/>
+    </g>
+    <g id="planet">
+      <path d="M16 29a17 17 0 0 1 32-3 M48 34a17 17 0 0 1-31 3 M46 23c8-1 13 0 14 3 2 5-10 11-26 14S4 43 3 38c-1-3 4-7 12-10 M7 35c10 1 30-3 43-9 M22 23c2-3 5-4 8-5"/>
+    </g>
+    <g id="cat">
+      <path d="M14 43c-4-9-1-20 5-25l-1-11 12 6c4-1 8-1 12 1l10-7-1 13c7 6 8 15 5 21-3 7-10 9-18 9H21C9 50 5 45 6 38c1-4 5-6 9-5 M14 43c4-2 7-1 9 2 M31 28q4 4 8 0 M46 28q3 4 7 0 M40 34l3 2 3-2 M43 36v3 M43 39q-3 3-6 0 M43 39q3 3 6 0 M30 37l-4-1 M53 37l7-1"/>
+    </g>
+    <g id="camera">
+      <path d="M9 19h10l4-7h17l4 7h11q5 0 5 5v23q0 5-5 5H9q-5 0-5-5V24q0-5 5-5Z M10 26h6 M49 26h5"/>
+      <circle cx="32" cy="35" r="11"/><path d="M29 29a7 7 0 0 0-4 5"/>
+    </g>
+    <g id="paper-plane">
+      <path d="M5 19 58 8 39 55 28 37 5 19Z M28 37 58 8 20 31 M28 37l-9 10 1-16 M7 47l-4 4 M15 54l-3 5"/>
+    </g>
+    <g id="mug">
+      <path d="M9 29h37v7c0 9-7 17-18 17S9 45 9 36v-7Z M46 31h5c9 0 8 13-5 13 M7 56h47 M20 24c-5-5 6-7 2-12 M31 23c-4-5 6-8 2-13 M20 37c2-4 6-3 8 0 2-3 7-4 8 0 1 3-4 6-8 8-4-2-9-5-8-8Z"/>
+    </g>
+    <g id="headphones">
+      <path d="M9 38V30a23 23 0 0 1 46 0v8 M14 34v-4a18 18 0 0 1 36 0v4 M11 35h5q4 0 4 4v10q0 4-4 4h-5q-4 0-4-4V39q0-4 4-4Z M48 35h5q4 0 4 4v10q0 4-4 4h-5q-4 0-4-4V39q0-4 4-4Z M51 53c-1 5-6 6-13 6"/>
+    </g>
+    <g id="message">
+      <path d="M11 13h42q6 0 6 6v21q0 6-6 6H31l-13 9v-9h-7q-6 0-6-6V19q0-6 6-6Z M16 24h31 M16 30h24 M16 36h28"/>
+    </g>
+    <g id="flower">
+      <path d="M28 23c-8-13 1-19 6-15 4 3 3 9 1 14 10-10 19-5 16 2-1 4-6 6-12 7 12 3 14 13 7 15-4 1-9-2-13-8-1 13-10 16-14 10-2-4 0-9 4-14-13 4-19-4-14-9 4-3 10-3 17 0 M30 41c-1 8 0 14 3 19 M32 55c3-4 7-5 12-4-3 5-7 7-11 7"/>
+      <circle cx="31" cy="31" r="5"/>
+    </g>
+    <g id="controller">
+      <path d="M14 18c6-3 11 0 18 0s12-3 18 0c6 4 10 19 11 26 1 9-7 11-12 5l-8-9H23l-8 9C9 56 2 52 3 44c1-7 5-22 11-26Z M15 27h5v4h4v5h-4v4h-5v-4h-4v-5h4v-4Z M28 22h8"/>
+      <circle cx="43" cy="31" r="2"/><circle cx="49" cy="26" r="2"/><circle cx="54" cy="31" r="2"/><circle cx="49" cy="36" r="2"/>
+    </g>
+    <g id="rainbow">
+      <path d="M7 44a25 25 0 0 1 50 0 M14 44a18 18 0 0 1 36 0 M21 44a11 11 0 0 1 22 0 M27 45a5 5 0 0 1 10 0 M5 51h14 M45 51h14"/>
+    </g>
+    <g id="postcard">
+      <rect x="5" y="11" width="54" height="42" rx="5"/>
+      <path d="m9 43 14-15 9 9 7-8 16 15 M12 48h40"/>
+      <circle cx="44" cy="22" r="4"/>
+    </g>
+    <g id="umbrella">
+      <path d="M5 32c1-13 11-23 27-23s26 10 27 23c-5-4-11-4-17 0-6-4-13-4-20 0-6-4-12-4-17 0Z M22 32c0-10 3-18 10-23 7 5 10 13 10 23 M32 9V5 M32 30v21c0 9 12 9 12 1"/>
+    </g>
+    <g id="sandwich">
+      <path d="M6 27c1-9 10-15 26-15s25 6 26 15H6Z M4 33q4-4 9 0t9 0 10 0 10 0 9 0 9 0 M7 39h50 M8 45h48c-1 6-4 8-11 8H19c-7 0-10-2-11-8Z M20 21l2-1 M30 17l2 1 M42 21l2 1"/>
+    </g>
+    <g id="envelope">
+      <rect x="5" y="14" width="54" height="36" rx="5"/>
+      <path d="m7 18 22 16q3 2 6 0l22-16 M8 46l15-15 M56 46 41 31"/>
+    </g>
+    <g id="music">
+      <path d="M22 43V14l30-7v30 M22 22l30-7 M22 43c-1 4-5 7-9 7-4 0-6-2-5-5 1-4 6-7 10-7 3 0 4 2 4 5Z M52 37c-1 4-5 7-9 7-4 0-6-2-5-5 1-4 6-7 10-7 3 0 4 2 4 5Z"/>
+    </g>
+    <g id="sprout">
+      <path d="M14 39h36l-5 17H19l-5-17Z M12 34h40v5H12z M32 34c0-10-5-16-13-18 M32 30c2-9 7-14 14-17 M26 24C14 26 8 18 8 9c10 1 19 5 18 15Z M36 24c12 1 20-7 20-17-10 2-19 7-20 17Z"/>
+    </g>
+    <g id="bicycle">
+      <circle cx="13" cy="43" r="11"/><circle cx="51" cy="43" r="11"/>
+      <path d="m13 43 12-21 10 21H13l13-19h17 M35 43l8-19-2-10h10 M22 21h9 M51 43l-8-19 M35 43l3 5h4"/>
+    </g>
+    <g id="lantern">
+      <path d="M25 13v-2a7 7 0 0 1 14 0v2 M18 15h28v6H18z M22 21l-7 25h34l-7-25 M14 46h36v7H14z M18 57h28 M32 42c-6-1-7-6-4-10 0 3 2 4 3 4 2-3 3-5 2-8 8 7 6 13-1 14Z"/>
+    </g>
+    <g id="whale">
+      <path d="M7 33c3-10 14-14 25-10 7 3 11 9 17 8 3-1 4-4 4-9 5 3 5 7 4 9 3 0 6 2 6 5-5 0-8 1-11 4-5 8-14 12-26 11C12 50 4 44 7 33Z M8 39c6 4 12 4 17 1 M28 43c5-1 8 0 9 2-4 3-8 3-11 0 M18 19c-1-5-4-7-7-6 M21 18c0-5 2-8 5-8"/>
+      <circle cx="22" cy="33" r="1.3"/>
+    </g>
+    <g id="ice-pop">
+      <path d="M17 44V21a15 15 0 0 1 30 0v23q0 4-4 4H21q-4 0-4-4Z M28 48v9a4 4 0 0 0 8 0v-9 M23 22q0-7 6-9 M25 32v1 M39 32v1 M29 37q3 4 6 0"/>
+    </g>
+    <g id="binoculars">
+      <path d="M5 38l7-20q1-3 4-3h7q4 0 4 4l2 15 M59 38l-7-20q-1-3-4-3h-7q-4 0-4 4l-2 15 M27 22h10 M28 28h8 M27 42h10 M14 15l2-5h9l1 7 M50 15l-2-5h-9l-1 7"/>
+      <circle cx="16" cy="42" r="12"/><circle cx="48" cy="42" r="12"/>
+      <circle cx="16" cy="42" r="7"/><circle cx="48" cy="42" r="7"/>
+    </g>
+    <g id="donut">
+      <path d="M58 30c4 12-9 22-26 22S5 46 5 34c0-11 10-21 26-22 15-1 24 8 27 18Z M7 35c5-5 8 2 13 2 5 1 6-5 11-4 5 1 6 6 11 4 4-2 6-6 14-5 M15 25l3-1 M21 18l1 2 M43 20l2 2 M47 28l3-1"/>
+      <ellipse cx="32" cy="25" rx="7" ry="4"/>
+    </g>
+    <g id="compass">
+      <circle cx="32" cy="36" r="22"/><circle cx="32" cy="36" r="17"/>
+      <path d="M29 13V9a3 3 0 1 1 6 0v4 M39 25l-3 14-11 8 3-14 11-8Z M28 33l8 6 M32 20v3 M32 49v3 M16 36h3 M45 36h3"/>
+    </g>
+    <g id="astronaut">
+      <path d="M21 29a18 18 0 1 1 22 0 M19 28c-6 1-9 4-10 8l-3 9c-1 5 5 7 8 3l4-8 M45 29c5 1 9 4 10 9l3 7c1 5-5 7-8 3l-4-8 M19 31v14l-2 12q0 3 3 3h6q3 0 3-3l2-10h2l2 10q0 3 3 3h6q3 0 3-3l-2-12V31 M19 43h26"/>
+      <rect x="20" y="10" width="24" height="15" rx="7"/><rect x="25" y="32" width="14" height="7" rx="2"/>
+      <path d="M24 17c1-2 3-3 5-3 M29 35h2 M34 35h1"/>
+    </g>
+    <g id="pencil">
+      <path d="m10 45 31-31q3-3 6 0l5 5q3 3 0 6L21 56l-15 4 4-15Z M10 45l11 11 M37 18l11 11 M14 49l28-27 M7 55l4 4"/>
+    </g>
+    <g id="citrus">
+      <circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="20"/>
+      <path d="m32 12 0 40 M12 32h40 M18 18l28 28 M18 46l28-28"/>
+      <circle cx="32" cy="32" r="3" fill="#0b1014"/>
+    </g>
+    <g id="glasses">
+      <path d="M5 29c0-5 5-8 13-8s12 2 14 6c2-4 6-6 14-6s13 3 13 8 M30 30q2-3 4 0 M2 28h4 M58 28h4 M11 31l5-5 M42 31l5-5"/>
+      <path d="M6 28c3-4 17-4 22 0 2 3 0 14-5 16-5 2-12 1-15-3-2-3-4-10-2-13Z M58 28c-3-4-17-4-22 0-2 3 0 14 5 16 5 2 12 1 15-3 2-3 4-10 2-13Z"/>
+    </g>
+    <g id="trailer">
+      <path d="M6 45V31c0-11 8-18 19-18h16c10 0 16 7 16 15v17H42 M26 45H6 M57 43h5v5 M36 36V22h13v14H36Z M13 22h16v11H13z M19 22v11"/>
+      <circle cx="34" cy="46" r="8"/><circle cx="34" cy="46" r="3"/>
+    </g>
+    <g id="ship">
+      <path d="m8 43 5 10h34l9-10H8Z M29 43V8l22 29H29 M24 16 11 37h13 M3 59q5-4 10 0t10 0 10 0 10 0 10 0 9 0"/>
+    </g>
+    <g id="robot">
+      <rect x="11" y="17" width="42" height="31" rx="7"/>
+      <path d="M32 17v-6 M11 28H6v12h5 M53 28h5v12h-5 M22 49v6h20v-6 M24 39h16 M29 39v4 M35 39v4"/>
+      <circle cx="32" cy="7" r="4"/><circle cx="23" cy="30" r="3"/><circle cx="41" cy="30" r="3"/>
+    </g>
+    <g id="book">
+      <path d="M32 17c-7-6-16-7-27-4v35c11-3 21-2 27 4 6-6 16-7 27-4V13c-11-3-20-2-27 4v35 M10 52c8-2 16 0 22 5 6-5 14-7 22-5 M12 22c5-1 10 0 14 2 M12 30c5-1 10 0 14 2 M12 38c5-1 10 0 14 2 M38 24c4-2 9-3 14-2 M38 32c4-2 9-3 14-2 M38 40c4-2 9-3 14-2"/>
+    </g>
+    <g id="ufo">
+      <path d="M18 28c1-10 6-16 14-16s13 6 14 16 M7 31q25-12 50 0 M5 35q27 12 54 0 M5 35c0-6 12-9 27-9s27 3 27 9c0 6-12 12-27 12S5 41 5 35Z M19 48l-3 7 M32 49v8 M45 48l3 7 M17 39l3 1 M31 41h3 M45 40l3-1 M26 21c1-2 3-3 5-3"/>
+    </g>
+    <g id="octopus">
+      <path d="M14 39c0-4 3-7 3-13 0-11 6-18 15-18s15 7 15 18c0 6 3 9 3 13 0 3 4 4 6 2 5-4 8 2 4 6-4 4-11 3-14-1 2 8-5 12-11 9-4-2-4-5-3-7-1 4-5 7-9 7-6 0-8-5-6-9-5 4-11 4-14 0-3-3-1-8 3-5 4 3 8 1 8-2Z M28 34q4 4 8 0 M23 15c-1 1-2 3-2 5 M21 37l2 1 M41 37l-2 1"/>
+      <circle cx="25" cy="28" r="1.5"/><circle cx="39" cy="28" r="1.5"/>
+    </g>
+    <g id="watch">
+      <rect x="13" y="19" width="38" height="27" rx="6"/><rect x="18" y="24" width="28" height="17" rx="3"/>
+      <path d="m21 19 2-11h18l2 11 M21 46l2 11h18l2-11 M25 34h3l3-5 3 7 3-3h3 M51 29h4v7h-4"/>
+    </g>
+    <g id="apple">
+      <path d="M32 23c-7-6-18-6-23 2-6 9 0 25 8 30 6 4 10-1 15-1s9 5 15 1c8-5 14-21 8-30-5-8-16-8-23-2Z M32 23c1-7-2-12-6-15 M33 18c-1-8 8-13 16-13-1 7-7 13-16 13Z M14 34c0-4 2-6 5-7"/>
+    </g>
+    <g id="cupcake">
+      <path d="M12 37h40l-6 18H18l-6-18Z M22 42l2 8 M32 42v9 M42 42l-2 8 M12 37c-9-3-7-9 0-11-2-6 4-9 11-9 0-5 8-6 11-11 0 6 7 8 10 11 5 0 9 4 8 10 7 2 8 8 0 10 M13 26c9 5 27 5 38 0 M23 17c4 2 11 3 18 1"/>
+    </g>
+    <g id="backpack">
+      <path d="M10 32c0-11 6-18 17-19h10c11 1 17 8 17 19v19q0 5-5 5H15q-5 0-5-5V32Z M25 13V9q0-4 4-4h6q4 0 4 4v4 M10 36H5v15h5 M54 36h5v15h-5 M16 31c2-5 7-7 16-7s14 2 16 7 M22 39h20q4 0 4 4v7H18v-7q0-4 4-4Z M19 44h26 M34 44v3"/>
+    </g>
+    <g id="lightning">
+      <path d="M36 5 13 34h17l-3 25 24-33H34l2-21Z"/>
+    </g>
+    <g id="kite">
+      <path d="M32 4 50 23 32 47 12 23 32 4Z M32 4v43 M12 23h38 M32 47c8 0 12 2 10 6s-11 3-9 8 M42 51l6-4v8l-6-4-6-1 2 6 4-5Z"/>
+    </g>
+    <g id="snail">
+      <path d="M12 43c0-5 5-7 9-7h15c7 0 13-1 15-8 1-4 5-5 8-2 3 4 0 12-4 16-5 6-13 8-22 8H13c-4 0-4-5-1-7Z M53 24l-1-8 M57 25l4-7 M18 36c-7-11 0-21 11-21 9 0 15 7 12 15-2 6-10 8-14 3-3-4 0-9 4-9 3 0 5 3 3 5 M21 44h14"/>
+      <circle cx="52" cy="14" r="2"/><circle cx="62" cy="16" r="2"/>
+    </g>
+    <g id="telescope">
+      <path d="m9 29 34-14 6 13-34 14-6-13Z M43 15l7-5 8 17-9 1 M10 32l-6 2 3 7 6-2 M27 37l4 7h4l4-12 M33 44v14 M31 44l-11 14 M35 44l11 14"/>
+    </g>
+    <g id="pizza">
+      <path d="M32 6 6 49q26 17 52 0L32 6Z M10 42q22 15 44 0"/>
+      <circle cx="32" cy="23" r="3"/><circle cx="23" cy="40" r="3"/><circle cx="42" cy="37" r="4"/>
+      <path d="m29 32 2 2 M34 44l2 1"/>
+    </g>
+    <g id="balloon">
+      <path d="M32 46c-9-3-18-14-18-25a18 18 0 0 1 36 0c0 11-9 22-18 25Z M32 46l-4 5h8l-4-5Z M32 51c7 5-5 8 1 13 M20 21c0-4 2-8 6-10"/>
+    </g>
+    <g id="cloud">
+      <path d="M15 45c-6 0-10-4-10-9 0-6 5-10 11-10 2-9 9-13 17-12 8 1 13 5 15 13 6-1 11 3 11 9 0 5-4 9-10 9H15Z"/>
+    </g>
+    <g id="heart">
+      <path d="M32 52C15 43 7 35 7 24c0-8 6-13 13-13 5 0 9 3 12 8 3-5 7-8 12-8 7 0 13 5 13 13 0 11-8 19-25 28Z"/>
+    </g>
+    <g id="star">
+      <path d="m32 7 7 15 17 2-12 12 3 17-15-8-15 8 3-17L8 24l17-2 7-15Z"/>
+    </g>
+    <g id="pin">
+      <path d="M32 57C24 47 14 36 14 25a18 18 0 0 1 36 0c0 11-10 22-18 32Z"/>
+      <circle cx="32" cy="25" r="6"/>
+    </g>
+    <g id="moon">
+      <path d="M45 49C18 56 10 24 30 10 13 11 5 23 8 37c4 18 22 25 37 12Z M47 13v10 M42 18h10 M52 30v6 M49 33h6"/>
+    </g>
+    <g id="smile">
+      <circle cx="32" cy="32" r="24"/>
+      <path d="M18 28q4-6 9 0 M37 28q5-6 9 0 M21 37q11 15 22 0H21Z"/>
+    </g>
+    <g id="key">
+      <path d="M34 33a12 12 0 1 1 7 6l-4 5h-5v5h-6v6h-8v-8l16-14Z"/>
+      <circle cx="47" cy="26" r="3"/>
+    </g>
+    <g id="mic">
+      <rect x="24" y="8" width="16" height="32" rx="8"/>
+      <path d="M17 29v4a15 15 0 0 0 30 0v-4 M32 48v8 M24 56h16 M24 22h5 M24 28h5"/>
+    </g>
+    <g id="shoe">
+      <path d="M6 42c8-4 14-10 18-22l10 4c0 8 8 11 17 12 6 1 9 4 9 10v5H6q-4 0-4-4 0-3 4-5Z M5 45h54 M28 30l9-2 M33 35l10-2 M14 39c4 0 6 2 7 6"/>
+    </g>
+    <g id="butterfly">
+      <path d="M32 34C23 12 5 12 5 25c0 8 8 12 16 11-12 6-10 17-1 16 6-1 10-8 12-15 M32 34c9-22 27-22 27-9 0 8-8 12-16 11 12 6 10 17 1 16-6-1-10-8-12-15 M32 24v17 M32 25c0-5-2-9-5-10 M32 25c0-5 2-9 5-10"/>
+    </g>
+    <g id="ghost">
+      <path d="M14 26a18 18 0 0 1 36 0v10c0 5 2 8 5 12 2 4-2 7-6 4l-6-4-6 6q-3 3-6 0l-5-5-5 4q-3 3-6-1l-3-3c-5 4-9 0-6-3 5-6 8-12 8-20Z M28 36q4 5 8 0"/>
+      <ellipse cx="24" cy="29" rx="1.5" ry="2"/><ellipse cx="40" cy="29" rx="1.5" ry="2"/>
+    </g>
+    <g id="magnet">
+      <path d="M12 16h11v22a9 9 0 0 0 18 0V16h11v22a20 20 0 0 1-40 0V16Z M12 26h11 M41 26h11 M28 8l4-5 M35 10l5-3 M25 11l-4-5"/>
+    </g>
+    <g id="record">
+      <rect x="6" y="7" width="52" height="50" rx="5"/>
+      <circle cx="29" cy="32" r="17"/><circle cx="29" cy="32" r="6"/>
+      <path d="M18 30c1-5 4-8 9-9 M30 43c5-1 8-4 9-8 M49 24v17l-4 5 M47 46l-3-2"/>
+      <circle cx="49" cy="19" r="3"/>
+    </g>
+    <g id="check">
+      <path d="m5 36 10 9 19-24 M22 42l5 5 23-28"/>
+    </g>
+    <g id="tea">
+      <path d="M10 25h40l-4 24c-1 5-5 7-10 7H24c-5 0-9-2-10-7l-4-24Z M8 20h44v5H8z M42 20l5-11 8-3 M13 34q7-4 14 0t15 0l6-1"/>
+      <circle cx="21" cy="44" r="2"/><circle cx="30" cy="47" r="2"/><circle cx="38" cy="42" r="2"/>
+    </g>
+    <g id="lighthouse">
+      <path d="M21 55l5-35h12l5 35H21Z M26 20v-8h12v8 M24 12l8-7 8 7H24Z M24 31h16 M23 43h18 M29 55v-6h6v6 M5 56q4-3 8 0t8 0 M43 56q4-3 8 0t8 0 M18 18l-9-2 M18 22l-7 3 M46 18l9-2 M46 22l7 3"/>
+    </g>
+    <g id="mushroom">
+      <path d="M8 34c0-13 11-23 24-23s24 10 24 23H8Z M26 34l-3 15q-1 4 4 4h10q5 0 4-4l-3-15"/>
+      <circle cx="22" cy="25" r="3"/><circle cx="35" cy="18" r="2.5"/><circle cx="43" cy="28" r="3"/>
+    </g>
+    <g id="sparkle"><path d="M0-6Q1-1 6 0 1 1 0 6-1 1-6 0-1-1 0-6Z"/></g>
+    <g id="tiny-plus"><path d="M-4 0h8M0-4v8"/></g>
+    <g id="tiny-dash"><path d="M-2.5 0h5"/></g>
+    <g id="tiny-drop"><path d="M0-4C2-1 3 0 3 2a3 3 0 1 1-6 0c0-2 1-3 3-6Z"/></g>
+    <g id="tiny-heart"><path d="M0 3c-3-2-5-3-4-5 1-1 3-1 4 1 1-2 3-2 4-1 1 2-1 3-4 5Z"/></g>
+    <g id="tiny-orbit"><path d="M-4 0c0-2 1-3 3-3 3 0 5 2 5 4 0 1-1 2-2 2"/></g>
+    <g id="tiny-rays"><path d="m-3 1 2-3 M1 3l3-2"/></g>
+
+    <g id="doodles" fill="none" stroke="#1f2428" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#planet" transform="translate(12 21) rotate(-17) scale(0.938) translate(-32 -32)" stroke-width="2.452"/>
+      <use xlink:href="#planet" transform="translate(12 901) rotate(-17) scale(0.938) translate(-32 -32)" stroke-width="2.452"/>
+      <use xlink:href="#planet" transform="translate(732 21) rotate(-17) scale(0.938) translate(-32 -32)" stroke-width="2.452"/>
+      <use xlink:href="#planet" transform="translate(732 901) rotate(-17) scale(0.938) translate(-32 -32)" stroke-width="2.452"/>
+      <use xlink:href="#flower" transform="translate(91 51) rotate(19) scale(0.766) translate(-32 -32)" stroke-width="3.003"/>
+      <use xlink:href="#binoculars" transform="translate(176 27) rotate(-14) scale(1.016) translate(-32 -32)" stroke-width="2.264"/>
+      <use xlink:href="#binoculars" transform="translate(176 907) rotate(-14) scale(1.016) translate(-32 -32)" stroke-width="2.264"/>
+      <use xlink:href="#donut" transform="translate(258 45) rotate(22) scale(0.984) translate(-32 -32)" stroke-width="2.337"/>
+      <use xlink:href="#paper-plane" transform="translate(349 23) rotate(13) scale(1) translate(-32 -32)" stroke-width="2.3"/>
+      <use xlink:href="#paper-plane" transform="translate(349 903) rotate(13) scale(1) translate(-32 -32)" stroke-width="2.3"/>
+      <use xlink:href="#cat" transform="translate(444 49) rotate(-11) scale(1.281) translate(-32 -32)" stroke-width="1.795"/>
+      <use xlink:href="#cat" transform="translate(444 929) rotate(-11) scale(1.281) translate(-32 -32)" stroke-width="1.795"/>
+      <use xlink:href="#pin" transform="translate(532 23) rotate(-23) scale(0.688) translate(-32 -32)" stroke-width="2.907"/>
+      <use xlink:href="#pin" transform="translate(532 903) rotate(-23) scale(0.688) translate(-32 -32)" stroke-width="2.907"/>
+      <use xlink:href="#rocket" transform="translate(606 39) rotate(12) scale(1.469) translate(-32 -32)" stroke-width="1.702"/>
+      <use xlink:href="#rocket" transform="translate(606 919) rotate(12) scale(1.469) translate(-32 -32)" stroke-width="1.702"/>
+      <use xlink:href="#smile" transform="translate(689 61) rotate(13) scale(0.797) translate(-32 -32)" stroke-width="2.886"/>
+      <use xlink:href="#smile" transform="translate(-31 61) rotate(13) scale(0.797) translate(-32 -32)" stroke-width="2.886"/>
+      <use xlink:href="#camera" transform="translate(55 120) rotate(-13) scale(1.016) translate(-32 -32)" stroke-width="2.264"/>
+      <use xlink:href="#astronaut" transform="translate(140 139) rotate(-19) scale(1.625) translate(-32 -32)" stroke-width="1.538"/>
+      <use xlink:href="#cloud" transform="translate(231 118) rotate(-9) scale(0.734) translate(-32 -32)" stroke-width="3.134"/>
+      <use xlink:href="#star" transform="translate(285 139) rotate(11) scale(0.469) translate(-32 -32)" stroke-width="4.264"/>
+      <use xlink:href="#message" transform="translate(340 134) rotate(14) scale(1.125) translate(-32 -32)" stroke-width="2.044"/>
+      <use xlink:href="#mug" transform="translate(414 135) rotate(-19) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#music" transform="translate(491 126) rotate(19) scale(0.625) translate(-32 -32)" stroke-width="3.2"/>
+      <use xlink:href="#rainbow" transform="translate(556 127) rotate(-17) scale(0.891) translate(-32 -32)" stroke-width="2.581"/>
+      <use xlink:href="#trailer" transform="translate(650 143) rotate(-12) scale(1.109) translate(-32 -32)" stroke-width="2.074"/>
+      <use xlink:href="#ice-pop" transform="translate(25 191) rotate(17) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#ice-pop" transform="translate(745 191) rotate(17) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#postcard" transform="translate(74 219) rotate(8) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#telescope" transform="translate(219 208) rotate(-11) scale(0.984) translate(-32 -32)" stroke-width="2.337"/>
+      <use xlink:href="#heart" transform="translate(296 204) rotate(-12) scale(0.484) translate(-32 -32)" stroke-width="4.132"/>
+      <use xlink:href="#compass" transform="translate(363 216) rotate(18) scale(0.844) translate(-32 -32)" stroke-width="2.725"/>
+      <use xlink:href="#bicycle" transform="translate(475 224) rotate(12) scale(1.703) translate(-32 -32)" stroke-width="1.468"/>
+      <use xlink:href="#pencil" transform="translate(568 207) rotate(10) scale(0.75) translate(-32 -32)" stroke-width="3.067"/>
+      <use xlink:href="#envelope" transform="translate(623 212) rotate(-14) scale(0.844) translate(-32 -32)" stroke-width="2.725"/>
+      <use xlink:href="#sprout" transform="translate(705 220) rotate(17) scale(1.125) translate(-32 -32)" stroke-width="2.044"/>
+      <use xlink:href="#sprout" transform="translate(-15 220) rotate(17) scale(1.125) translate(-32 -32)" stroke-width="2.044"/>
+      <use xlink:href="#ship" transform="translate(51 303) rotate(-18) scale(1.234) translate(-32 -32)" stroke-width="1.864"/>
+      <use xlink:href="#ship" transform="translate(771 303) rotate(-18) scale(1.234) translate(-32 -32)" stroke-width="1.864"/>
+      <use xlink:href="#key" transform="translate(119 269) rotate(16) scale(0.609) translate(-32 -32)" stroke-width="3.284"/>
+      <use xlink:href="#sandwich" transform="translate(157 311) rotate(9) scale(1.016) translate(-32 -32)" stroke-width="2.264"/>
+      <use xlink:href="#glasses" transform="translate(250 292) rotate(23) scale(1.125) translate(-32 -32)" stroke-width="2.044"/>
+      <use xlink:href="#smile" transform="translate(318 324) rotate(-17) scale(0.75) translate(-32 -32)" stroke-width="3.067"/>
+      <use xlink:href="#robot" transform="translate(391 309) rotate(-12) scale(1.125) translate(-32 -32)" stroke-width="2.044"/>
+      <use xlink:href="#umbrella" transform="translate(530 315) rotate(-17) scale(0.953) translate(-32 -32)" stroke-width="2.413"/>
+      <use xlink:href="#controller" transform="translate(633 311) rotate(12) scale(1.391) translate(-32 -32)" stroke-width="1.797"/>
+      <use xlink:href="#backpack" transform="translate(17 401) rotate(-16) scale(1.219) translate(-32 -32)" stroke-width="1.887"/>
+      <use xlink:href="#backpack" transform="translate(737 401) rotate(-16) scale(1.219) translate(-32 -32)" stroke-width="1.887"/>
+      <use xlink:href="#paper-plane" transform="translate(94 398) rotate(-19) scale(0.734) translate(-32 -32)" stroke-width="3.134"/>
+      <use xlink:href="#apple" transform="translate(161 410) rotate(15) scale(1) translate(-32 -32)" stroke-width="2.3"/>
+      <use xlink:href="#ghost" transform="translate(226 399) rotate(-18) scale(0.844) translate(-32 -32)" stroke-width="2.725"/>
+      <use xlink:href="#message" transform="translate(297 403) rotate(-14) scale(1.078) translate(-32 -32)" stroke-width="2.134"/>
+      <use xlink:href="#lightning" transform="translate(369 407) rotate(13) scale(0.672) translate(-32 -32)" stroke-width="2.976"/>
+      <use xlink:href="#octopus" transform="translate(466 402) rotate(11) scale(1.578) translate(-32 -32)" stroke-width="1.584"/>
+      <use xlink:href="#flower" transform="translate(556 407) rotate(-21) scale(0.828) translate(-32 -32)" stroke-width="2.778"/>
+      <use xlink:href="#record" transform="translate(665 402) rotate(-11) scale(1.297) translate(-32 -32)" stroke-width="1.773"/>
+      <use xlink:href="#camera" transform="translate(55 483) rotate(12) scale(0.938) translate(-32 -32)" stroke-width="2.452"/>
+      <use xlink:href="#whale" transform="translate(144 502) rotate(-12) scale(1.297) translate(-32 -32)" stroke-width="1.773"/>
+      <use xlink:href="#cloud" transform="translate(235 474) rotate(10) scale(0.844) translate(-32 -32)" stroke-width="2.725"/>
+      <use xlink:href="#kite" transform="translate(281 490) rotate(14) scale(0.922) translate(-32 -32)" stroke-width="2.495"/>
+      <use xlink:href="#tea" transform="translate(348 489) rotate(-16) scale(0.922) translate(-32 -32)" stroke-width="2.495"/>
+      <use xlink:href="#check" transform="translate(409 498) rotate(11) scale(0.609) translate(-32 -32)" stroke-width="3.284"/>
+      <use xlink:href="#moon" transform="translate(522 492) rotate(14) scale(0.719) translate(-32 -32)" stroke-width="3.199"/>
+      <use xlink:href="#cupcake" transform="translate(596 494) rotate(15) scale(1.125) translate(-32 -32)" stroke-width="2.044"/>
+      <use xlink:href="#music" transform="translate(679 506) rotate(-13) scale(0.672) translate(-32 -32)" stroke-width="2.976"/>
+      <use xlink:href="#book" transform="translate(19 580) rotate(-13) scale(1.219) translate(-32 -32)" stroke-width="1.887"/>
+      <use xlink:href="#book" transform="translate(739 580) rotate(-13) scale(1.219) translate(-32 -32)" stroke-width="1.887"/>
+      <use xlink:href="#magnet" transform="translate(97 584) rotate(15) scale(0.75) translate(-32 -32)" stroke-width="3.067"/>
+      <use xlink:href="#balloon" transform="translate(171 609) rotate(-15) scale(0.891) translate(-32 -32)" stroke-width="2.581"/>
+      <use xlink:href="#citrus" transform="translate(243 570) rotate(-8) scale(1.063) translate(-32 -32)" stroke-width="2.164"/>
+      <use xlink:href="#postcard" transform="translate(324 585) rotate(11) scale(1.172) translate(-32 -32)" stroke-width="1.962"/>
+      <use xlink:href="#ufo" transform="translate(405 584) rotate(-13) scale(1.188) translate(-32 -32)" stroke-width="1.936"/>
+      <use xlink:href="#donut" transform="translate(490 592) rotate(-15) scale(0.953) translate(-32 -32)" stroke-width="2.413"/>
+      <use xlink:href="#snail" transform="translate(567 590) rotate(-18) scale(1.141) translate(-32 -32)" stroke-width="2.016"/>
+      <use xlink:href="#lantern" transform="translate(654 591) rotate(17) scale(1.094) translate(-32 -32)" stroke-width="2.102"/>
+      <use xlink:href="#butterfly" transform="translate(58 675) rotate(-16) scale(1.016) translate(-32 -32)" stroke-width="2.264"/>
+      <use xlink:href="#controller" transform="translate(133 700) rotate(-15) scale(1.125) translate(-32 -32)" stroke-width="2.044"/>
+      <use xlink:href="#butterfly" transform="translate(203 673) rotate(0) scale(0.75) translate(-32 -32)" stroke-width="3.067"/>
+      <use xlink:href="#cat" transform="translate(274 671) rotate(11) scale(1.125) translate(-32 -32)" stroke-width="2.044"/>
+      <use xlink:href="#watch" transform="translate(352 680) rotate(-24) scale(0.922) translate(-32 -32)" stroke-width="2.495"/>
+      <use xlink:href="#pencil" transform="translate(433 668) rotate(16) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#pin" transform="translate(494 673) rotate(-18) scale(0.656) translate(-32 -32)" stroke-width="3.049"/>
+      <use xlink:href="#book" transform="translate(562 682) rotate(11) scale(1.141) translate(-32 -32)" stroke-width="2.016"/>
+      <use xlink:href="#shoe" transform="translate(665 678) rotate(-15) scale(1.219) translate(-32 -32)" stroke-width="1.887"/>
+      <use xlink:href="#mic" transform="translate(7 765) rotate(-20) scale(0.953) translate(-32 -32)" stroke-width="2.413"/>
+      <use xlink:href="#mic" transform="translate(727 765) rotate(-20) scale(0.953) translate(-32 -32)" stroke-width="2.413"/>
+      <use xlink:href="#mug" transform="translate(79 767) rotate(11) scale(1.016) translate(-32 -32)" stroke-width="2.264"/>
+      <use xlink:href="#pizza" transform="translate(183 773) rotate(15) scale(1.281) translate(-32 -32)" stroke-width="1.795"/>
+      <use xlink:href="#rocket" transform="translate(269 781) rotate(-14) scale(1.141) translate(-32 -32)" stroke-width="2.016"/>
+      <use xlink:href="#headphones" transform="translate(350 776) rotate(-11) scale(1.188) translate(-32 -32)" stroke-width="1.936"/>
+      <use xlink:href="#heart" transform="translate(415 756) rotate(14) scale(0.531) translate(-32 -32)" stroke-width="3.766"/>
+      <use xlink:href="#mushroom" transform="translate(462 775) rotate(-16) scale(0.859) translate(-32 -32)" stroke-width="2.678"/>
+      <use xlink:href="#sprout" transform="translate(539 776) rotate(15) scale(1) translate(-32 -32)" stroke-width="2.3"/>
+      <use xlink:href="#envelope" transform="translate(621 763) rotate(-16) scale(0.953) translate(-32 -32)" stroke-width="2.413"/>
+      <use xlink:href="#cloud" transform="translate(699 784) rotate(13) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#cloud" transform="translate(-21 784) rotate(13) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#smile" transform="translate(54 837) rotate(-14) scale(0.703) translate(-32 -32)" stroke-width="3.272"/>
+      <use xlink:href="#planet" transform="translate(128 853) rotate(-13) scale(0.859) translate(-32 -32)" stroke-width="2.678"/>
+      <use xlink:href="#planet" transform="translate(128 -27) rotate(-13) scale(0.859) translate(-32 -32)" stroke-width="2.678"/>
+      <use xlink:href="#lightning" transform="translate(212 862) rotate(11) scale(0.578) translate(-32 -32)" stroke-width="3.46"/>
+      <use xlink:href="#lightning" transform="translate(212 -18) rotate(11) scale(0.578) translate(-32 -32)" stroke-width="3.46"/>
+      <use xlink:href="#lighthouse" transform="translate(329 861) rotate(18) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#lighthouse" transform="translate(329 -19) rotate(18) scale(0.875) translate(-32 -32)" stroke-width="2.629"/>
+      <use xlink:href="#paper-plane" transform="translate(397 851) rotate(-11) scale(0.891) translate(-32 -32)" stroke-width="2.581"/>
+      <use xlink:href="#paper-plane" transform="translate(397 -29) rotate(-11) scale(0.891) translate(-32 -32)" stroke-width="2.581"/>
+      <use xlink:href="#camera" transform="translate(497 856) rotate(17) scale(0.906) translate(-32 -32)" stroke-width="2.539"/>
+      <use xlink:href="#camera" transform="translate(497 -24) rotate(17) scale(0.906) translate(-32 -32)" stroke-width="2.539"/>
+      <use xlink:href="#postcard" transform="translate(572 857) rotate(-12) scale(0.938) translate(-32 -32)" stroke-width="2.452"/>
+      <use xlink:href="#postcard" transform="translate(572 -23) rotate(-12) scale(0.938) translate(-32 -32)" stroke-width="2.452"/>
+      <use xlink:href="#key" transform="translate(659 858) rotate(12) scale(0.656) translate(-32 -32)" stroke-width="3.049"/>
+      <use xlink:href="#key" transform="translate(659 -22) rotate(12) scale(0.656) translate(-32 -32)" stroke-width="3.049"/>
+      <use xlink:href="#star" transform="translate(460 526) rotate(20) scale(0.406) translate(-32 -32)" stroke-width="4.68"/>
+      <use xlink:href="#cloud" transform="translate(316 262) rotate(0) scale(0.531) translate(-32 -32)" stroke-width="3.578"/>
+      <use xlink:href="#heart" transform="translate(466 310) rotate(-9) scale(0.391) translate(-32 -32)" stroke-width="4.859"/>
+      <use xlink:href="#check" transform="translate(154 226) rotate(19) scale(0.469) translate(-32 -32)" stroke-width="4.051"/>
+      <use xlink:href="#lightning" transform="translate(520 76) rotate(-7) scale(0.484) translate(-32 -32)" stroke-width="3.926"/>
+      <use xlink:href="#moon" transform="translate(706 334) rotate(3) scale(0.469) translate(-32 -32)" stroke-width="4.051"/>
+      <use xlink:href="#moon" transform="translate(-14 334) rotate(3) scale(0.469) translate(-32 -32)" stroke-width="4.051"/>
+      <use xlink:href="#pin" transform="translate(262 850) rotate(-7) scale(0.5) translate(-32 -32)" stroke-width="3.8"/>
+      <use xlink:href="#music" transform="translate(712 118) rotate(17) scale(0.391) translate(-32 -32)" stroke-width="4.859"/>
+      <use xlink:href="#music" transform="translate(-8 118) rotate(17) scale(0.391) translate(-32 -32)" stroke-width="4.859"/>
+      <use xlink:href="#paper-plane" transform="translate(562 262) rotate(16) scale(0.422) translate(-32 -32)" stroke-width="4.502"/>
+      <use xlink:href="#flower" transform="translate(400 448) rotate(10) scale(0.438) translate(-32 -32)" stroke-width="4.338"/>
+      <use xlink:href="#heart" transform="translate(118 634) rotate(-8) scale(0.422) translate(-32 -32)" stroke-width="4.502"/>
+      <use xlink:href="#star" transform="translate(712 844) rotate(-2) scale(0.469) translate(-32 -32)" stroke-width="4.051"/>
+      <use xlink:href="#star" transform="translate(-8 844) rotate(-2) scale(0.469) translate(-32 -32)" stroke-width="4.051"/>
+      <use xlink:href="#cloud" transform="translate(502 724) rotate(-6) scale(0.5) translate(-32 -32)" stroke-width="3.8"/>
+      <use xlink:href="#check" transform="translate(712 466) rotate(15) scale(0.469) translate(-32 -32)" stroke-width="4.051"/>
+      <use xlink:href="#check" transform="translate(-8 466) rotate(15) scale(0.469) translate(-32 -32)" stroke-width="4.051"/>
+      <use xlink:href="#heart" transform="translate(232 724) rotate(10) scale(0.391) translate(-32 -32)" stroke-width="4.859"/>
+      <use xlink:href="#star" transform="translate(106 346) rotate(-20) scale(0.453) translate(-32 -32)" stroke-width="4.194"/>
+      <use xlink:href="#lightning" transform="translate(382 82) rotate(2) scale(0.453) translate(-32 -32)" stroke-width="4.194"/>
+      <use xlink:href="#pin" transform="translate(208 346) rotate(16) scale(0.438) translate(-32 -32)" stroke-width="4.338"/>
+      <use xlink:href="#cloud" transform="translate(4 646) rotate(9) scale(0.484) translate(-32 -32)" stroke-width="3.926"/>
+      <use xlink:href="#cloud" transform="translate(724 646) rotate(9) scale(0.484) translate(-32 -32)" stroke-width="3.926"/>
+      <use xlink:href="#music" transform="translate(310 724) rotate(-8) scale(0.438) translate(-32 -32)" stroke-width="4.338"/>
+      <use xlink:href="#star" transform="translate(310 76) rotate(15) scale(0.422) translate(-32 -32)" stroke-width="4.502"/>
+      <use xlink:href="#heart" transform="translate(610 640) rotate(21) scale(0.391) translate(-32 -32)" stroke-width="4.859"/>
+      <use xlink:href="#check" transform="translate(70 538) rotate(18) scale(0.438) translate(-32 -32)" stroke-width="4.338"/>
+      <use xlink:href="#moon" transform="translate(580 358) rotate(-13) scale(0.484) translate(-32 -32)" stroke-width="3.926"/>
+      <use xlink:href="#star" transform="translate(622 826) rotate(-2) scale(0.422) translate(-32 -32)" stroke-width="4.502"/>
+      <use xlink:href="#cloud" transform="translate(226 628) rotate(-20) scale(0.406) translate(-32 -32)" stroke-width="4.68"/>
+      <use xlink:href="#heart" transform="translate(70 4) rotate(-16) scale(0.453) translate(-32 -32)" stroke-width="4.194"/>
+      <use xlink:href="#heart" transform="translate(70 884) rotate(-16) scale(0.453) translate(-32 -32)" stroke-width="4.194"/>
+      <use xlink:href="#music" transform="translate(400 712) rotate(7) scale(0.375) translate(-32 -32)" stroke-width="5.067"/>
+    </g>
+    <g id="accents" fill="none" stroke="#1b2024" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="552.324" cy="0.021" r="1.735"/>
+      <circle cx="552.324" cy="880.021" r="1.735"/>
+      <circle cx="299.875" cy="2.743" r="2.271"/>
+      <circle cx="299.875" cy="882.743" r="2.271"/>
+      <circle cx="269.907" cy="3.252" r="4.047"/>
+      <circle cx="269.907" cy="883.252" r="4.047"/>
+      <circle cx="654.032" cy="7.961" r="1.935"/>
+      <use xlink:href="#tiny-plus" transform="translate(381.189 8.04) rotate(40) scale(1.22)" stroke-width="1.352"/>
+      <circle cx="545.116" cy="8.621" r="1.873"/>
+      <circle cx="670.323" cy="12.588" r="3.596"/>
+      <circle cx="259.882" cy="12.611" r="2.592"/>
+      <use xlink:href="#tiny-heart" transform="translate(405.807 16.277) rotate(-32) scale(1.406)" stroke-width="1.174"/>
+      <use xlink:href="#tiny-rays" transform="translate(555.727 18.066) rotate(-29) scale(0.738)" stroke-width="2.236"/>
+      <use xlink:href="#tiny-heart" transform="translate(483.671 18.728) rotate(31) scale(0.752)" stroke-width="2.194"/>
+      <use xlink:href="#tiny-heart" transform="translate(103.981 18.97) rotate(11) scale(1.402)" stroke-width="1.177"/>
+      <circle cx="272.243" cy="19.177" r="3.368"/>
+      <circle cx="81.415" cy="20.693" r="2.254"/>
+      <circle cx="46.128" cy="25.407" r="3.285"/>
+      <circle cx="290.825" cy="26.559" r="2.031"/>
+      <use xlink:href="#sparkle" transform="translate(224.277 28.684) rotate(-4) scale(0.766)" stroke-width="2.154"/>
+      <circle cx="685.069" cy="28.747" r="3.167"/>
+      <circle cx="698.437" cy="28.96" r="3.626"/>
+      <circle cx="120.401" cy="32.387" r="2.318"/>
+      <circle cx="382.747" cy="32.559" r="2.497"/>
+      <circle cx="210.342" cy="35.439" r="3.755"/>
+      <circle cx="516.791" cy="41.724" r="3.932"/>
+      <use xlink:href="#tiny-drop" transform="translate(657.341 45.088) rotate(-6) scale(1.544)" stroke-width="1.069"/>
+      <use xlink:href="#sparkle" transform="translate(487.329 48.821) rotate(1) scale(0.997)" stroke-width="1.655"/>
+      <circle cx="319.28" cy="49.31" r="1.772"/>
+      <circle cx="48.829" cy="49.56" r="1.733"/>
+      <use xlink:href="#tiny-rays" transform="translate(203.847 50.311) rotate(18) scale(1.424)" stroke-width="1.159"/>
+      <circle cx="136.578" cy="55.484" r="1.746"/>
+      <circle cx="306.833" cy="56.395" r="1.978"/>
+      <circle cx="641.167" cy="57.333" r="3.042"/>
+      <circle cx="317.775" cy="60.118" r="1.777"/>
+      <circle cx="342.765" cy="60.164" r="2.478"/>
+      <use xlink:href="#tiny-orbit" transform="translate(15.087 60.678) rotate(21) scale(0.737)" stroke-width="2.239"/>
+      <circle cx="216.646" cy="61.785" r="1.776"/>
+      <circle cx="369.326" cy="64.446" r="1.994"/>
+      <circle cx="39.421" cy="66.462" r="2.751"/>
+      <circle cx="226.77" cy="72.276" r="2.008"/>
+      <circle cx="714.674" cy="73.491" r="3.649"/>
+      <circle cx="334.158" cy="74.134" r="3.674"/>
+      <circle cx="482.107" cy="76.21" r="3.173"/>
+      <circle cx="55.905" cy="77.314" r="2.552"/>
+      <circle cx="194.071" cy="78.588" r="2.432"/>
+      <circle cx="567.25" cy="79.118" r="1.712"/>
+      <use xlink:href="#tiny-drop" transform="translate(420.616 79.866) rotate(-43) scale(1.14)" stroke-width="1.447"/>
+      <use xlink:href="#tiny-dash" transform="translate(78.005 80.556) rotate(30) scale(0.951)" stroke-width="1.735"/>
+      <circle cx="273.204" cy="81.403" r="2.818"/>
+      <use xlink:href="#tiny-plus" transform="translate(630.903 81.804) rotate(-2) scale(0.787)" stroke-width="2.097"/>
+      <circle cx="401.022" cy="82.779" r="3.723"/>
+      <circle cx="156.266" cy="83.081" r="2.142"/>
+      <circle cx="228.804" cy="85.896" r="2.243"/>
+      <use xlink:href="#sparkle" transform="translate(3.144 88.118) rotate(6) scale(1.199)" stroke-width="1.376"/>
+      <use xlink:href="#sparkle" transform="translate(723.144 88.118) rotate(6) scale(1.199)" stroke-width="1.376"/>
+      <circle cx="203.414" cy="89.21" r="3.932"/>
+      <use xlink:href="#tiny-dash" transform="translate(37.892 89.745) rotate(-44) scale(0.92)" stroke-width="1.793"/>
+      <circle cx="667.273" cy="91.542" r="3.213"/>
+      <circle cx="414.042" cy="93.233" r="2.796"/>
+      <circle cx="358.949" cy="95.187" r="3.607"/>
+      <use xlink:href="#tiny-drop" transform="translate(597.953 95.32) rotate(12) scale(1.531)" stroke-width="1.078"/>
+      <circle cx="26.643" cy="95.64" r="2.557"/>
+      <circle cx="89.322" cy="97.789" r="1.854"/>
+      <circle cx="623.519" cy="97.975" r="3.951"/>
+      <circle cx="696.581" cy="97.982" r="3.881"/>
+      <circle cx="104.678" cy="98.451" r="2.558"/>
+      <circle cx="180.367" cy="98.851" r="2.834"/>
+      <circle cx="520.997" cy="99.507" r="3.343"/>
+      <circle cx="554.8" cy="99.971" r="3.518"/>
+      <circle cx="450.949" cy="100.545" r="2.093"/>
+      <circle cx="375.967" cy="100.809" r="3.581"/>
+      <circle cx="535.001" cy="102.415" r="1.872"/>
+      <circle cx="288" cy="106.414" r="2.506"/>
+      <circle cx="651.314" cy="106.809" r="3.456"/>
+      <circle cx="312.421" cy="108.172" r="3.014"/>
+      <circle cx="190.711" cy="110.571" r="1.934"/>
+      <circle cx="524.402" cy="114.319" r="3.876"/>
+      <circle cx="677.239" cy="115.014" r="1.809"/>
+      <circle cx="459.632" cy="116.551" r="1.668"/>
+      <circle cx="17.67" cy="125.457" r="1.886"/>
+      <circle cx="87.271" cy="128.351" r="2.621"/>
+      <circle cx="250.337" cy="133.519" r="2.025"/>
+      <circle cx="385.963" cy="134.366" r="2.058"/>
+      <circle cx="716.766" cy="134.969" r="2.794"/>
+      <circle cx="-3.234" cy="134.969" r="2.794"/>
+      <circle cx="262.91" cy="135.931" r="2.537"/>
+      <circle cx="8.689" cy="138.877" r="3.914"/>
+      <circle cx="193.684" cy="142.354" r="1.831"/>
+      <circle cx="469.131" cy="142.764" r="1.829"/>
+      <circle cx="577.699" cy="143.379" r="2.467"/>
+      <circle cx="384.33" cy="144.467" r="1.725"/>
+      <circle cx="441.816" cy="144.53" r="3.749"/>
+      <circle cx="307.243" cy="148.352" r="1.832"/>
+      <circle cx="461.154" cy="150.815" r="2.684"/>
+      <circle cx="610.18" cy="151.805" r="3.484"/>
+      <use xlink:href="#tiny-plus" transform="translate(498.966 153.573) rotate(-27) scale(1.508)" stroke-width="1.094"/>
+      <circle cx="213.133" cy="154.066" r="2.443"/>
+      <circle cx="28.424" cy="155.468" r="3.509"/>
+      <circle cx="60.681" cy="156.854" r="2.701"/>
+      <circle cx="50.179" cy="159.378" r="2.592"/>
+      <circle cx="268.211" cy="159.638" r="3.301"/>
+      <use xlink:href="#tiny-plus" transform="translate(694.213 160.265) rotate(-14) scale(1.291)" stroke-width="1.278"/>
+      <use xlink:href="#tiny-drop" transform="translate(536.512 160.349) rotate(3) scale(1.063)" stroke-width="1.552"/>
+      <circle cx="484.182" cy="161.987" r="3.123"/>
+      <circle cx="282.084" cy="162.548" r="1.817"/>
+      <circle cx="236.602" cy="163.098" r="1.758"/>
+      <circle cx="556.364" cy="163.421" r="3.788"/>
+      <circle cx="385.162" cy="164.581" r="1.71"/>
+      <circle cx="295.286" cy="169.575" r="1.943"/>
+      <circle cx="500.724" cy="170.324" r="2.179"/>
+      <circle cx="1.97" cy="170.38" r="2.217"/>
+      <circle cx="721.97" cy="170.38" r="2.217"/>
+      <circle cx="104.242" cy="171.58" r="2.01"/>
+      <circle cx="669.588" cy="174.586" r="3.283"/>
+      <circle cx="546.205" cy="177.378" r="3.65"/>
+      <use xlink:href="#tiny-drop" transform="translate(709.895 177.56) rotate(-27) scale(1.114)" stroke-width="1.481"/>
+      <circle cx="52.83" cy="177.711" r="2.991"/>
+      <circle cx="620.389" cy="177.975" r="2.433"/>
+      <circle cx="262.116" cy="181.381" r="2.284"/>
+      <circle cx="508.8" cy="182.704" r="2.539"/>
+      <circle cx="6.102" cy="182.777" r="4.077"/>
+      <use xlink:href="#tiny-orbit" transform="translate(656.367 183.799) rotate(6) scale(0.936)" stroke-width="1.763"/>
+      <circle cx="416.565" cy="184.526" r="2.447"/>
+      <use xlink:href="#tiny-plus" transform="translate(185.558 187.967) rotate(21) scale(1.471)" stroke-width="1.122"/>
+      <circle cx="402.836" cy="188.718" r="2.797"/>
+      <use xlink:href="#tiny-heart" transform="translate(317.832 192.176) rotate(21) scale(0.79)" stroke-width="2.089"/>
+      <use xlink:href="#tiny-heart" transform="translate(532.709 192.248) rotate(18) scale(1.573)" stroke-width="1.049"/>
+      <circle cx="76.241" cy="193.755" r="2.971"/>
+      <circle cx="141.901" cy="194.292" r="1.961"/>
+      <use xlink:href="#tiny-orbit" transform="translate(268.094 195.186) rotate(29) scale(0.741)" stroke-width="2.227"/>
+      <circle cx="419.853" cy="201.944" r="1.717"/>
+      <circle cx="650.54" cy="202.965" r="2.038"/>
+      <circle cx="335" cy="206.416" r="1.701"/>
+      <use xlink:href="#tiny-orbit" transform="translate(404.733 207.743) rotate(8) scale(1.439)" stroke-width="1.147"/>
+      <circle cx="112.222" cy="209.003" r="3.76"/>
+      <circle cx="525.118" cy="211.664" r="1.979"/>
+      <use xlink:href="#tiny-heart" transform="translate(127.713 220.351) rotate(-34) scale(1.554)" stroke-width="1.062"/>
+      <circle cx="291.18" cy="220.794" r="2.634"/>
+      <use xlink:href="#tiny-heart" transform="translate(332.164 224.376) rotate(-21) scale(1.08)" stroke-width="1.528"/>
+      <circle cx="654.411" cy="227.717" r="1.927"/>
+      <circle cx="300.214" cy="229.944" r="3.431"/>
+      <circle cx="417.021" cy="230.691" r="1.882"/>
+      <circle cx="272.565" cy="231.318" r="3.968"/>
+      <circle cx="396.001" cy="233.26" r="3.621"/>
+      <circle cx="546.967" cy="238.303" r="1.666"/>
+      <circle cx="625.5" cy="239.869" r="1.754"/>
+      <circle cx="580.362" cy="240.054" r="3.673"/>
+      <circle cx="114.688" cy="245.213" r="3.08"/>
+      <circle cx="638.614" cy="245.465" r="3.398"/>
+      <circle cx="180.324" cy="245.947" r="3.012"/>
+      <circle cx="334.85" cy="246.909" r="1.741"/>
+      <circle cx="245.227" cy="247.302" r="2.679"/>
+      <circle cx="197.41" cy="247.995" r="1.974"/>
+      <circle cx="36.836" cy="248.221" r="3.681"/>
+      <circle cx="433.584" cy="249.769" r="1.787"/>
+      <use xlink:href="#tiny-plus" transform="translate(70.769 254.065) rotate(34) scale(0.752)" stroke-width="2.194"/>
+      <circle cx="670.085" cy="254.332" r="3.055"/>
+      <circle cx="57.076" cy="254.853" r="2.172"/>
+      <circle cx="594.135" cy="255.374" r="3.797"/>
+      <use xlink:href="#tiny-dash" transform="translate(615.425 255.584) rotate(-41) scale(0.927)" stroke-width="1.78"/>
+      <circle cx="394.235" cy="255.842" r="1.965"/>
+      <use xlink:href="#tiny-dash" transform="translate(253.772 256.638) rotate(-27) scale(1.406)" stroke-width="1.174"/>
+      <circle cx="90.539" cy="257.703" r="3.657"/>
+      <circle cx="275.95" cy="258.96" r="2.388"/>
+      <use xlink:href="#tiny-orbit" transform="translate(420.756 260.748) rotate(-23) scale(1.515)" stroke-width="1.089"/>
+      <circle cx="339.991" cy="261.593" r="3.264"/>
+      <circle cx="225.42" cy="261.897" r="4.08"/>
+      <circle cx="167.06" cy="263.312" r="2.123"/>
+      <circle cx="606.413" cy="263.794" r="2.401"/>
+      <circle cx="30.372" cy="265.474" r="3.834"/>
+      <circle cx="632.626" cy="266.824" r="3.712"/>
+      <circle cx="145.728" cy="267.439" r="2.79"/>
+      <circle cx="258.013" cy="268.045" r="1.714"/>
+      <circle cx="79.932" cy="268.494" r="2.398"/>
+      <circle cx="696.289" cy="269.032" r="3.499"/>
+      <circle cx="657.433" cy="269.134" r="4.026"/>
+      <circle cx="683.828" cy="272.147" r="3.185"/>
+      <circle cx="601.486" cy="272.696" r="1.83"/>
+      <use xlink:href="#sparkle" transform="translate(508.139 274.814) rotate(-3) scale(0.771)" stroke-width="2.14"/>
+      <use xlink:href="#tiny-rays" transform="translate(525.381 275.982) rotate(-44) scale(0.857)" stroke-width="1.925"/>
+      <circle cx="197.313" cy="277.332" r="3.618"/>
+      <circle cx="413.019" cy="279.707" r="2.783"/>
+      <circle cx="331.914" cy="280.109" r="1.778"/>
+      <use xlink:href="#tiny-orbit" transform="translate(715.145 280.127) rotate(45) scale(0.763)" stroke-width="2.163"/>
+      <circle cx="163.649" cy="281.189" r="4.024"/>
+      <circle cx="495.766" cy="285.298" r="3.315"/>
+      <use xlink:href="#tiny-dash" transform="translate(433.5 286.51) rotate(-13) scale(0.742)" stroke-width="2.224"/>
+      <circle cx="690.3" cy="287.182" r="3.996"/>
+      <use xlink:href="#sparkle" transform="translate(100.983 289.652) rotate(-3) scale(1.422)" stroke-width="1.16"/>
+      <circle cx="452.718" cy="291.333" r="2.131"/>
+      <circle cx="209.669" cy="291.35" r="2.256"/>
+      <circle cx="473.628" cy="291.421" r="3.839"/>
+      <circle cx="585.124" cy="291.449" r="2.436"/>
+      <circle cx="681.009" cy="299.71" r="2.447"/>
+      <circle cx="331.902" cy="299.988" r="1.656"/>
+      <circle cx="564.205" cy="300.984" r="2.279"/>
+      <circle cx="434.054" cy="306.446" r="1.97"/>
+      <use xlink:href="#tiny-heart" transform="translate(350.729 306.733) rotate(-29) scale(1.312)" stroke-width="1.258"/>
+      <circle cx="447.06" cy="308.535" r="1.753"/>
+      <circle cx="93.657" cy="310.81" r="3.009"/>
+      <circle cx="497.577" cy="314.766" r="2.375"/>
+      <use xlink:href="#tiny-plus" transform="translate(579.175 317.16) rotate(28) scale(1.316)" stroke-width="1.254"/>
+      <circle cx="3.586" cy="317.687" r="2.113"/>
+      <circle cx="193.167" cy="323.618" r="2.612"/>
+      <circle cx="126.206" cy="327.939" r="2.036"/>
+      <circle cx="264.338" cy="331.051" r="2.986"/>
+      <circle cx="685.197" cy="336.597" r="1.661"/>
+      <circle cx="483.658" cy="337.566" r="1.791"/>
+      <circle cx="13.47" cy="337.935" r="3.955"/>
+      <circle cx="170.392" cy="340.206" r="2.256"/>
+      <circle cx="277.635" cy="340.42" r="2.421"/>
+      <circle cx="68.921" cy="340.95" r="2.502"/>
+      <use xlink:href="#tiny-drop" transform="translate(151.261 343.534) rotate(26) scale(1.581)" stroke-width="1.044"/>
+      <circle cx="608.909" cy="344.093" r="1.931"/>
+      <use xlink:href="#tiny-drop" transform="translate(405.945 345.678) rotate(-28) scale(1.353)" stroke-width="1.22"/>
+      <circle cx="330.5" cy="346.107" r="2.456"/>
+      <use xlink:href="#tiny-plus" transform="translate(245.592 346.249) rotate(49) scale(1.331)" stroke-width="1.24"/>
+      <use xlink:href="#tiny-dash" transform="translate(443.877 346.387) rotate(26) scale(1.472)" stroke-width="1.121"/>
+      <circle cx="429.464" cy="348.757" r="3.512"/>
+      <circle cx="524.94" cy="350.222" r="2.959"/>
+      <circle cx="463.575" cy="350.416" r="2.803"/>
+      <circle cx="560.431" cy="351.154" r="3.585"/>
+      <circle cx="601.451" cy="351.231" r="2.17"/>
+      <circle cx="674.653" cy="352.528" r="3.013"/>
+      <use xlink:href="#tiny-heart" transform="translate(169.23 353.579) rotate(47) scale(0.839)" stroke-width="1.967"/>
+      <circle cx="381.779" cy="354.502" r="3.105"/>
+      <use xlink:href="#tiny-plus" transform="translate(273.08 357.299) rotate(42) scale(0.795)" stroke-width="2.075"/>
+      <circle cx="223.718" cy="361.718" r="3.151"/>
+      <circle cx="134.101" cy="363.527" r="3.221"/>
+      <circle cx="395.562" cy="364.872" r="2.11"/>
+      <circle cx="551.796" cy="365.448" r="3.821"/>
+      <circle cx="290.948" cy="365.632" r="2.059"/>
+      <circle cx="54.484" cy="367.391" r="3.8"/>
+      <circle cx="424.285" cy="368.095" r="1.985"/>
+      <circle cx="687.554" cy="369.402" r="2.484"/>
+      <use xlink:href="#tiny-drop" transform="translate(617.496 369.756) rotate(10) scale(0.926)" stroke-width="1.782"/>
+      <circle cx="175.946" cy="371.11" r="1.779"/>
+      <circle cx="99.896" cy="371.501" r="2.753"/>
+      <circle cx="360.176" cy="373.61" r="4.036"/>
+      <circle cx="69.852" cy="373.992" r="3.777"/>
+      <circle cx="344.652" cy="375.392" r="3.485"/>
+      <use xlink:href="#tiny-plus" transform="translate(134.351 377.468) rotate(-6) scale(0.94)" stroke-width="1.755"/>
+      <use xlink:href="#tiny-orbit" transform="translate(188.276 378.226) rotate(7) scale(1.451)" stroke-width="1.137"/>
+      <circle cx="529.349" cy="385.205" r="2.454"/>
+      <circle cx="586.238" cy="386.04" r="2.563"/>
+      <circle cx="259.522" cy="389.816" r="2.61"/>
+      <circle cx="129.806" cy="392.126" r="1.728"/>
+      <circle cx="251.297" cy="407.395" r="2.552"/>
+      <circle cx="336.82" cy="413.154" r="2.28"/>
+      <circle cx="60.106" cy="417.128" r="4.061"/>
+      <circle cx="264.136" cy="419.129" r="1.92"/>
+      <circle cx="237.762" cy="421.703" r="1.923"/>
+      <circle cx="108.364" cy="422.884" r="1.694"/>
+      <circle cx="210.038" cy="424.174" r="3.497"/>
+      <use xlink:href="#tiny-drop" transform="translate(386.243 424.308) rotate(-33) scale(0.955)" stroke-width="1.728"/>
+      <circle cx="414.537" cy="428.587" r="3.781"/>
+      <circle cx="223.846" cy="428.89" r="1.714"/>
+      <circle cx="244.058" cy="431.45" r="2.827"/>
+      <use xlink:href="#tiny-orbit" transform="translate(338.582 432.306) rotate(42) scale(1.226)" stroke-width="1.346"/>
+      <circle cx="425.806" cy="432.473" r="2.424"/>
+      <use xlink:href="#tiny-dash" transform="translate(521.277 432.521) rotate(18) scale(0.77)" stroke-width="2.143"/>
+      <circle cx="254.255" cy="432.582" r="1.88"/>
+      <use xlink:href="#tiny-heart" transform="translate(695.882 433.036) rotate(34) scale(0.779)" stroke-width="2.118"/>
+      <use xlink:href="#tiny-orbit" transform="translate(73.608 433.206) rotate(26) scale(1.665)" stroke-width="0.991"/>
+      <circle cx="618.453" cy="434.154" r="2.613"/>
+      <circle cx="97.862" cy="434.958" r="1.909"/>
+      <use xlink:href="#tiny-orbit" transform="translate(583.002 438.938) rotate(-18) scale(1.157)" stroke-width="1.426"/>
+      <circle cx="372.524" cy="440.122" r="3.678"/>
+      <circle cx="446.244" cy="441.188" r="2.176"/>
+      <circle cx="46.59" cy="441.418" r="1.651"/>
+      <use xlink:href="#tiny-plus" transform="translate(535.537 442.703) rotate(14) scale(0.972)" stroke-width="1.698"/>
+      <circle cx="58.575" cy="443.063" r="3.664"/>
+      <circle cx="326.321" cy="444.604" r="2.355"/>
+      <use xlink:href="#tiny-orbit" transform="translate(306.325 445.825) rotate(-34) scale(1.592)" stroke-width="1.036"/>
+      <use xlink:href="#tiny-dash" transform="translate(618.274 445.943) rotate(-24) scale(1.392)" stroke-width="1.185"/>
+      <use xlink:href="#tiny-drop" transform="translate(234.682 447.119) rotate(-21) scale(0.773)" stroke-width="2.135"/>
+      <circle cx="118.554" cy="447.838" r="3.238"/>
+      <use xlink:href="#tiny-rays" transform="translate(32.188 448.565) rotate(20) scale(1.497)" stroke-width="1.102"/>
+      <use xlink:href="#tiny-heart" transform="translate(556.198 449.111) rotate(17) scale(0.86)" stroke-width="1.919"/>
+      <circle cx="675.612" cy="449.262" r="3.25"/>
+      <circle cx="175.739" cy="449.966" r="3.037"/>
+      <circle cx="209.083" cy="450.091" r="3.977"/>
+      <circle cx="430.43" cy="451.278" r="2.087"/>
+      <circle cx="11.934" cy="453.552" r="2.347"/>
+      <circle cx="454.564" cy="453.816" r="3.291"/>
+      <circle cx="255.33" cy="454.99" r="2.75"/>
+      <use xlink:href="#sparkle" transform="translate(691.117 456.014) rotate(-12) scale(1.037)" stroke-width="1.591"/>
+      <use xlink:href="#tiny-dash" transform="translate(136.343 456.233) rotate(-24) scale(1.174)" stroke-width="1.405"/>
+      <circle cx="55.956" cy="458.386" r="2.133"/>
+      <circle cx="503.766" cy="458.789" r="2.893"/>
+      <circle cx="516.164" cy="458.92" r="3.968"/>
+      <use xlink:href="#tiny-dash" transform="translate(320.296 460.903) rotate(41) scale(1.505)" stroke-width="1.096"/>
+      <circle cx="369.401" cy="461.791" r="3.988"/>
+      <circle cx="555.269" cy="463.21" r="1.837"/>
+      <circle cx="149.931" cy="464.293" r="1.718"/>
+      <circle cx="202.531" cy="464.65" r="2.266"/>
+      <use xlink:href="#tiny-drop" transform="translate(164.144 467.746) rotate(-21) scale(0.742)" stroke-width="2.224"/>
+      <circle cx="641.286" cy="469.718" r="2.268"/>
+      <use xlink:href="#tiny-heart" transform="translate(498.782 473.617) rotate(-31) scale(1.132)" stroke-width="1.458"/>
+      <use xlink:href="#tiny-dash" transform="translate(97.793 474.405) rotate(34) scale(1.244)" stroke-width="1.326"/>
+      <circle cx="7.203" cy="474.894" r="2.313"/>
+      <circle cx="664.473" cy="475.893" r="3.319"/>
+      <circle cx="393.999" cy="480.913" r="3.462"/>
+      <circle cx="635.858" cy="484.462" r="2.632"/>
+      <circle cx="418.205" cy="485.006" r="3.039"/>
+      <circle cx="451.588" cy="485.012" r="2.6"/>
+      <circle cx="198.567" cy="486.642" r="2.606"/>
+      <circle cx="473.906" cy="489.987" r="2.306"/>
+      <circle cx="561.578" cy="494.685" r="1.852"/>
+      <circle cx="212.147" cy="495.458" r="3.168"/>
+      <circle cx="498.227" cy="498.699" r="2.061"/>
+      <circle cx="251.347" cy="498.78" r="1.931"/>
+      <circle cx="449.497" cy="504.299" r="3.877"/>
+      <circle cx="10.842" cy="505.918" r="2.973"/>
+      <circle cx="718.712" cy="507.985" r="3.19"/>
+      <circle cx="-1.288" cy="507.985" r="3.19"/>
+      <circle cx="312.602" cy="509.226" r="1.763"/>
+      <circle cx="509.029" cy="510.48" r="1.701"/>
+      <circle cx="208.987" cy="510.704" r="1.844"/>
+      <circle cx="296.614" cy="514.407" r="1.908"/>
+      <use xlink:href="#tiny-dash" transform="translate(260.043 515.849) rotate(-3) scale(1.165)" stroke-width="1.416"/>
+      <use xlink:href="#tiny-rays" transform="translate(184.317 515.947) rotate(-20) scale(1.243)" stroke-width="1.327"/>
+      <use xlink:href="#tiny-drop" transform="translate(629.352 517.547) rotate(9) scale(0.806)" stroke-width="2.047"/>
+      <circle cx="203.468" cy="519.267" r="1.804"/>
+      <circle cx="712.962" cy="519.612" r="1.695"/>
+      <use xlink:href="#tiny-heart" transform="translate(19.151 519.908) rotate(-35) scale(0.927)" stroke-width="1.78"/>
+      <circle cx="542.696" cy="520.341" r="3.967"/>
+      <use xlink:href="#tiny-heart" transform="translate(241.503 520.399) rotate(33) scale(1.122)" stroke-width="1.471"/>
+      <circle cx="650.863" cy="522.573" r="2.524"/>
+      <circle cx="508.143" cy="524.233" r="2.779"/>
+      <use xlink:href="#tiny-orbit" transform="translate(390.063 525.773) rotate(31) scale(0.89)" stroke-width="1.854"/>
+      <circle cx="567.532" cy="526.321" r="1.919"/>
+      <use xlink:href="#tiny-rays" transform="translate(427.914 526.366) rotate(-26) scale(1.498)" stroke-width="1.101"/>
+      <circle cx="495.704" cy="527.555" r="3.654"/>
+      <circle cx="107.943" cy="529.212" r="2.556"/>
+      <circle cx="295.116" cy="530.42" r="2.999"/>
+      <use xlink:href="#tiny-dash" transform="translate(91.53 531.232) rotate(-6) scale(1.043)" stroke-width="1.582"/>
+      <circle cx="185.581" cy="534.576" r="3.443"/>
+      <circle cx="138.92" cy="535.385" r="2.324"/>
+      <circle cx="518.198" cy="539.385" r="2.104"/>
+      <circle cx="28.054" cy="540.452" r="1.922"/>
+      <circle cx="418.318" cy="540.605" r="2.132"/>
+      <use xlink:href="#tiny-plus" transform="translate(324.795 540.846) rotate(-32) scale(1.32)" stroke-width="1.25"/>
+      <circle cx="53.931" cy="541.549" r="2.03"/>
+      <circle cx="680.605" cy="541.549" r="3.782"/>
+      <circle cx="548.705" cy="543.247" r="3.264"/>
+      <use xlink:href="#tiny-rays" transform="translate(638.1 543.443) rotate(-41) scale(1.239)" stroke-width="1.332"/>
+      <circle cx="486.373" cy="544.219" r="2.291"/>
+      <circle cx="126.494" cy="544.545" r="3.779"/>
+      <use xlink:href="#tiny-plus" transform="translate(160.449 545.239) rotate(-22) scale(1.018)" stroke-width="1.621"/>
+      <circle cx="532.59" cy="545.272" r="3.203"/>
+      <use xlink:href="#tiny-drop" transform="translate(379.065 545.408) rotate(45) scale(0.832)" stroke-width="1.983"/>
+      <circle cx="595.455" cy="546.976" r="1.661"/>
+      <use xlink:href="#tiny-dash" transform="translate(457.417 547.091) rotate(-42) scale(1.426)" stroke-width="1.157"/>
+      <circle cx="311.074" cy="547.414" r="3.524"/>
+      <use xlink:href="#sparkle" transform="translate(274.304 547.656) rotate(-11) scale(0.765)" stroke-width="2.157"/>
+      <circle cx="186.495" cy="547.682" r="3.99"/>
+      <circle cx="296.311" cy="550.198" r="3.315"/>
+      <circle cx="613.519" cy="552.441" r="3.568"/>
+      <circle cx="101.242" cy="553.165" r="2.487"/>
+      <circle cx="345.138" cy="553.358" r="3.081"/>
+      <circle cx="466.894" cy="553.797" r="1.715"/>
+      <circle cx="498.21" cy="554.476" r="4.029"/>
+      <circle cx="117.985" cy="555.376" r="2.149"/>
+      <circle cx="131.99" cy="556.238" r="2.881"/>
+      <circle cx="201.877" cy="556.609" r="3.73"/>
+      <circle cx="361.919" cy="560.325" r="1.729"/>
+      <circle cx="637.786" cy="560.335" r="3.538"/>
+      <circle cx="56.72" cy="560.995" r="3.02"/>
+      <circle cx="478.929" cy="561.667" r="3.838"/>
+      <circle cx="163.446" cy="563.865" r="3.261"/>
+      <circle cx="193.653" cy="567.645" r="3.264"/>
+      <use xlink:href="#tiny-orbit" transform="translate(372.206 568.22) rotate(50) scale(1.235)" stroke-width="1.336"/>
+      <use xlink:href="#tiny-dash" transform="translate(603.434 568.433) rotate(-15) scale(1.403)" stroke-width="1.176"/>
+      <use xlink:href="#tiny-orbit" transform="translate(138.487 572.338) rotate(-31) scale(1.606)" stroke-width="1.027"/>
+      <circle cx="277.49" cy="576.826" r="3.38"/>
+      <circle cx="362.168" cy="577.298" r="2.472"/>
+      <circle cx="202.033" cy="579.4" r="1.88"/>
+      <circle cx="613.668" cy="581.825" r="3.601"/>
+      <circle cx="455.164" cy="592.848" r="2.505"/>
+      <use xlink:href="#tiny-rays" transform="translate(127.761 593.944) rotate(-44) scale(1.553)" stroke-width="1.062"/>
+      <circle cx="146.883" cy="599.557" r="2.03"/>
+      <circle cx="228.092" cy="600.641" r="1.915"/>
+      <circle cx="447.704" cy="603.699" r="3.37"/>
+      <use xlink:href="#tiny-orbit" transform="translate(258.106 611.357) rotate(-27) scale(0.991)" stroke-width="1.665"/>
+      <use xlink:href="#tiny-heart" transform="translate(205.184 611.874) rotate(-7) scale(1.148)" stroke-width="1.437"/>
+      <circle cx="110.324" cy="612.015" r="2.087"/>
+      <circle cx="523.286" cy="612.087" r="3.755"/>
+      <use xlink:href="#tiny-dash" transform="translate(681.699 612.819) rotate(38) scale(1.036)" stroke-width="1.593"/>
+      <circle cx="271.034" cy="613.305" r="3.1"/>
+      <use xlink:href="#tiny-plus" transform="translate(607.963 614.125) rotate(12) scale(0.922)" stroke-width="1.79"/>
+      <use xlink:href="#tiny-orbit" transform="translate(91.206 614.361) rotate(-12) scale(1.666)" stroke-width="0.99"/>
+      <use xlink:href="#tiny-dash" transform="translate(290.902 614.486) rotate(31) scale(1.341)" stroke-width="1.23"/>
+      <circle cx="624.67" cy="615.849" r="3.553"/>
+      <circle cx="595.51" cy="617.95" r="2.691"/>
+      <circle cx="573.854" cy="617.999" r="1.713"/>
+      <circle cx="473.339" cy="620.893" r="2.923"/>
+      <use xlink:href="#sparkle" transform="translate(504.409 621.147) rotate(12) scale(1.142)" stroke-width="1.445"/>
+      <circle cx="462.882" cy="621.986" r="1.939"/>
+      <circle cx="445.409" cy="623.68" r="3.571"/>
+      <circle cx="633.129" cy="624.915" r="2.335"/>
+      <use xlink:href="#tiny-orbit" transform="translate(697.975 625.173) rotate(-42) scale(0.92)" stroke-width="1.793"/>
+      <use xlink:href="#tiny-rays" transform="translate(583.881 625.289) rotate(27) scale(1.171)" stroke-width="1.409"/>
+      <use xlink:href="#tiny-orbit" transform="translate(683.717 626.183) rotate(22) scale(0.974)" stroke-width="1.694"/>
+      <circle cx="317.77" cy="627.466" r="1.86"/>
+      <circle cx="380.46" cy="628.354" r="3.491"/>
+      <circle cx="78.853" cy="629.067" r="2.453"/>
+      <use xlink:href="#tiny-orbit" transform="translate(544.878 629.709) rotate(43) scale(0.97)" stroke-width="1.701"/>
+      <circle cx="260.721" cy="631.831" r="3.407"/>
+      <circle cx="283.127" cy="631.998" r="2.084"/>
+      <circle cx="668.145" cy="633.716" r="3.563"/>
+      <use xlink:href="#tiny-plus" transform="translate(494.939 635.233) rotate(-22) scale(1.071)" stroke-width="1.541"/>
+      <circle cx="338.671" cy="635.333" r="1.863"/>
+      <circle cx="247.592" cy="635.907" r="2.077"/>
+      <circle cx="39.159" cy="637.854" r="1.902"/>
+      <circle cx="572.447" cy="642.24" r="3.467"/>
+      <circle cx="645.318" cy="642.338" r="3.871"/>
+      <use xlink:href="#tiny-drop" transform="translate(520.787 644.257) rotate(-42) scale(1.319)" stroke-width="1.251"/>
+      <use xlink:href="#tiny-dash" transform="translate(380.278 645.625) rotate(-27) scale(1.641)" stroke-width="1.005"/>
+      <circle cx="155.82" cy="649.639" r="2.505"/>
+      <use xlink:href="#tiny-heart" transform="translate(225.201 649.941) rotate(-7) scale(1.331)" stroke-width="1.24"/>
+      <use xlink:href="#tiny-drop" transform="translate(694.351 650.437) rotate(43) scale(0.735)" stroke-width="2.245"/>
+      <circle cx="535.652" cy="651.167" r="1.962"/>
+      <circle cx="200.24" cy="652.199" r="2.872"/>
+      <circle cx="402.649" cy="652.607" r="1.802"/>
+      <circle cx="87.573" cy="654.806" r="2.008"/>
+      <use xlink:href="#tiny-dash" transform="translate(648.181 656.214) rotate(-31) scale(1.678)" stroke-width="0.983"/>
+      <circle cx="138.777" cy="658.16" r="2.891"/>
+      <circle cx="125.579" cy="659.394" r="2.941"/>
+      <use xlink:href="#sparkle" transform="translate(600.361 660.14) rotate(5) scale(1.225)" stroke-width="1.347"/>
+      <circle cx="516.426" cy="665.694" r="2.349"/>
+      <circle cx="149.676" cy="669.251" r="2.103"/>
+      <use xlink:href="#tiny-heart" transform="translate(320.249 670.196) rotate(-38) scale(1.318)" stroke-width="1.252"/>
+      <circle cx="167.812" cy="675.791" r="4.085"/>
+      <circle cx="457.457" cy="678.313" r="1.734"/>
+      <use xlink:href="#sparkle" transform="translate(398.521 682.374) rotate(10) scale(1.145)" stroke-width="1.441"/>
+      <circle cx="625.383" cy="682.727" r="1.927"/>
+      <circle cx="476.192" cy="684.737" r="1.861"/>
+      <circle cx="310.008" cy="692.524" r="1.655"/>
+      <circle cx="482.358" cy="692.818" r="2.453"/>
+      <use xlink:href="#tiny-heart" transform="translate(95.798 693.159) rotate(48) scale(1.189)" stroke-width="1.388"/>
+      <circle cx="383.33" cy="697.911" r="2.216"/>
+      <circle cx="287.669" cy="697.953" r="2.093"/>
+      <use xlink:href="#tiny-dash" transform="translate(78.419 698.18) rotate(-42) scale(1.564)" stroke-width="1.055"/>
+      <circle cx="7.306" cy="699.726" r="1.659"/>
+      <circle cx="62.861" cy="701.017" r="1.703"/>
+      <circle cx="209.883" cy="701.302" r="1.889"/>
+      <circle cx="423.835" cy="705.596" r="2.642"/>
+      <circle cx="264.875" cy="707.287" r="2.178"/>
+      <circle cx="201.775" cy="709.834" r="4.072"/>
+      <use xlink:href="#tiny-dash" transform="translate(31.678 711.53) rotate(6) scale(1.016)" stroke-width="1.624"/>
+      <circle cx="182.661" cy="712.154" r="3.13"/>
+      <use xlink:href="#tiny-rays" transform="translate(66.123 713.2) rotate(24) scale(0.965)" stroke-width="1.71"/>
+      <use xlink:href="#tiny-dash" transform="translate(525.028 714.324) rotate(-25) scale(1.176)" stroke-width="1.403"/>
+      <circle cx="350.363" cy="716.349" r="3.539"/>
+      <circle cx="473.952" cy="717.335" r="2.179"/>
+      <circle cx="645.426" cy="718.828" r="2.082"/>
+      <circle cx="387.138" cy="718.988" r="2.354"/>
+      <use xlink:href="#tiny-plus" transform="translate(445.539 720.359) rotate(-38) scale(0.741)" stroke-width="2.227"/>
+      <circle cx="670.032" cy="721.025" r="2.303"/>
+      <circle cx="163.849" cy="722.136" r="2.732"/>
+      <circle cx="598.231" cy="723.023" r="2.836"/>
+      <circle cx="705.812" cy="724.184" r="2.249"/>
+      <use xlink:href="#tiny-orbit" transform="translate(572.861 724.421) rotate(6) scale(1.55)" stroke-width="1.065"/>
+      <circle cx="204.539" cy="724.424" r="3.038"/>
+      <use xlink:href="#tiny-drop" transform="translate(370.3 724.667) rotate(33) scale(1.602)" stroke-width="1.03"/>
+      <use xlink:href="#tiny-drop" transform="translate(54.182 725.029) rotate(-16) scale(0.836)" stroke-width="1.974"/>
+      <use xlink:href="#tiny-drop" transform="translate(34.668 726.516) rotate(-40) scale(1.241)" stroke-width="1.33"/>
+      <use xlink:href="#tiny-heart" transform="translate(271.807 726.754) rotate(40) scale(1.565)" stroke-width="1.054"/>
+      <circle cx="431.687" cy="728.873" r="2.638"/>
+      <use xlink:href="#tiny-orbit" transform="translate(474.088 729.284) rotate(7) scale(0.789)" stroke-width="2.091"/>
+      <use xlink:href="#tiny-orbit" transform="translate(642.837 731.074) rotate(8) scale(0.97)" stroke-width="1.701"/>
+      <circle cx="2.329" cy="734.083" r="1.77"/>
+      <circle cx="722.329" cy="734.083" r="1.77"/>
+      <use xlink:href="#tiny-dash" transform="translate(120.425 736.21) rotate(40) scale(1.416)" stroke-width="1.165"/>
+      <circle cx="684.36" cy="736.601" r="3.293"/>
+      <circle cx="410.894" cy="737.472" r="2.204"/>
+      <circle cx="543.065" cy="738.529" r="1.707"/>
+      <circle cx="703.138" cy="739.951" r="1.849"/>
+      <circle cx="209.12" cy="740.265" r="2.151"/>
+      <circle cx="140.823" cy="740.673" r="2.091"/>
+      <circle cx="569.003" cy="740.875" r="3.709"/>
+      <circle cx="236.197" cy="742.093" r="3.992"/>
+      <use xlink:href="#tiny-orbit" transform="translate(376.227 742.201) rotate(49) scale(1.158)" stroke-width="1.425"/>
+      <circle cx="220.69" cy="742.666" r="2.945"/>
+      <circle cx="489.66" cy="744.841" r="3.52"/>
+      <circle cx="319.339" cy="744.853" r="2.119"/>
+      <use xlink:href="#tiny-dash" transform="translate(441.295 745.229) rotate(-47) scale(1.075)" stroke-width="1.535"/>
+      <circle cx="286.202" cy="749.087" r="2.616"/>
+      <use xlink:href="#tiny-plus" transform="translate(505.384 752.342) rotate(14) scale(1.098)" stroke-width="1.503"/>
+      <circle cx="311.643" cy="753.639" r="1.897"/>
+      <circle cx="481.761" cy="754.498" r="2.469"/>
+      <circle cx="579.841" cy="756.755" r="3.084"/>
+      <circle cx="691.496" cy="756.939" r="4.064"/>
+      <use xlink:href="#tiny-drop" transform="translate(131.457 760.639) rotate(-24) scale(0.8)" stroke-width="2.062"/>
+      <use xlink:href="#tiny-plus" transform="translate(672.27 763.382) rotate(35) scale(1.014)" stroke-width="1.627"/>
+      <circle cx="36.518" cy="766.678" r="3.983"/>
+      <circle cx="658.73" cy="767.406" r="2.685"/>
+      <circle cx="392.482" cy="768.168" r="1.712"/>
+      <use xlink:href="#tiny-orbit" transform="translate(116.777 770.639) rotate(39) scale(0.985)" stroke-width="1.675"/>
+      <circle cx="408.692" cy="771.895" r="3.032"/>
+      <use xlink:href="#tiny-heart" transform="translate(430.448 772.395) rotate(16) scale(0.963)" stroke-width="1.713"/>
+      <circle cx="668.921" cy="775.788" r="2.427"/>
+      <use xlink:href="#tiny-plus" transform="translate(303.552 779.478) rotate(-13) scale(1.289)" stroke-width="1.28"/>
+      <circle cx="417.655" cy="782.699" r="2.633"/>
+      <circle cx="230.28" cy="783.524" r="3.727"/>
+      <circle cx="395.002" cy="784.254" r="1.918"/>
+      <circle cx="45.203" cy="785.008" r="2.379"/>
+      <circle cx="495.301" cy="786.144" r="1.989"/>
+      <circle cx="580.094" cy="787.724" r="2.969"/>
+      <circle cx="129.722" cy="791.159" r="1.931"/>
+      <use xlink:href="#tiny-heart" transform="translate(600.371 791.609) rotate(7) scale(0.802)" stroke-width="2.057"/>
+      <circle cx="624.373" cy="792.303" r="3.477"/>
+      <circle cx="111.665" cy="794.689" r="3.153"/>
+      <circle cx="671.276" cy="797.022" r="2.272"/>
+      <circle cx="50.256" cy="797.098" r="3.537"/>
+      <circle cx="643.391" cy="798.958" r="1.81"/>
+      <circle cx="686.543" cy="799.965" r="2.608"/>
+      <use xlink:href="#tiny-dash" transform="translate(298.501 803.135) rotate(5) scale(0.921)" stroke-width="1.792"/>
+      <circle cx="508.85" cy="803.392" r="3.63"/>
+      <circle cx="578.538" cy="804.408" r="1.887"/>
+      <circle cx="437.811" cy="805.306" r="4.063"/>
+      <use xlink:href="#tiny-dash" transform="translate(406.885 805.635) rotate(-24) scale(1.419)" stroke-width="1.163"/>
+      <circle cx="619.869" cy="806.236" r="2.491"/>
+      <use xlink:href="#tiny-heart" transform="translate(86.804 806.263) rotate(-41) scale(1.357)" stroke-width="1.216"/>
+      <use xlink:href="#sparkle" transform="translate(25.713 806.761) rotate(1) scale(1.511)" stroke-width="1.092"/>
+      <circle cx="387.458" cy="807.19" r="2.063"/>
+      <circle cx="457.012" cy="808.029" r="2.51"/>
+      <circle cx="561.793" cy="809.321" r="2.306"/>
+      <circle cx="473.559" cy="809.798" r="1.842"/>
+      <use xlink:href="#tiny-rays" transform="translate(543.884 809.898) rotate(32) scale(1.223)" stroke-width="1.349"/>
+      <circle cx="663.548" cy="812.395" r="2.547"/>
+      <circle cx="317.053" cy="812.608" r="2.082"/>
+      <circle cx="348.726" cy="813.303" r="2.077"/>
+      <use xlink:href="#sparkle" transform="translate(209.148 814.088) rotate(-1) scale(0.915)" stroke-width="1.803"/>
+      <circle cx="46.882" cy="815.159" r="2.38"/>
+      <circle cx="181.825" cy="818.656" r="3.026"/>
+      <circle cx="108.439" cy="819.447" r="4.005"/>
+      <circle cx="514.19" cy="820.058" r="2.655"/>
+      <circle cx="135.377" cy="820.162" r="2.396"/>
+      <circle cx="597.55" cy="822.506" r="2.552"/>
+      <use xlink:href="#tiny-rays" transform="translate(88.841 823.95) rotate(49) scale(0.875)" stroke-width="1.886"/>
+      <circle cx="582.193" cy="825.558" r="2.28"/>
+      <use xlink:href="#tiny-orbit" transform="translate(468.746 826.149) rotate(-14) scale(0.996)" stroke-width="1.657"/>
+      <circle cx="431.89" cy="826.703" r="2.479"/>
+      <circle cx="202.928" cy="828.279" r="3.915"/>
+      <circle cx="672.746" cy="828.295" r="2.843"/>
+      <circle cx="693.131" cy="832.276" r="2.538"/>
+      <circle cx="255.309" cy="832.461" r="3.697"/>
+      <circle cx="76.131" cy="835.912" r="1.766"/>
+      <circle cx="296.692" cy="835.915" r="3.099"/>
+      <circle cx="27.056" cy="836.242" r="3.789"/>
+      <circle cx="116.411" cy="836.38" r="2.654"/>
+      <circle cx="523.423" cy="840.058" r="2.914"/>
+      <circle cx="192.165" cy="841.314" r="3.994"/>
+      <use xlink:href="#tiny-orbit" transform="translate(634.02 843.226) rotate(-13) scale(1.401)" stroke-width="1.178"/>
+      <circle cx="607.739" cy="844.554" r="2.772"/>
+      <circle cx="284.863" cy="845.566" r="2.082"/>
+      <circle cx="361.613" cy="849.298" r="3.916"/>
+      <circle cx="462.765" cy="852.713" r="2.401"/>
+      <circle cx="85.548" cy="853.243" r="2.941"/>
+      <circle cx="14.187" cy="853.302" r="2.031"/>
+      <circle cx="446.448" cy="855.989" r="1.796"/>
+      <circle cx="58.49" cy="859.351" r="1.804"/>
+      <use xlink:href="#tiny-heart" transform="translate(237.637 860.921) rotate(-5) scale(0.754)" stroke-width="2.188"/>
+      <circle cx="637.833" cy="865.037" r="1.722"/>
+      <use xlink:href="#tiny-heart" transform="translate(19.231 865.567) rotate(30) scale(0.872)" stroke-width="1.892"/>
+      <use xlink:href="#tiny-plus" transform="translate(183.107 865.785) rotate(44) scale(1.35)" stroke-width="1.222"/>
+      <circle cx="467.075" cy="866.381" r="2.401"/>
+      <use xlink:href="#sparkle" transform="translate(82.384 866.77) rotate(7) scale(0.732)" stroke-width="2.254"/>
+      <use xlink:href="#tiny-rays" transform="translate(683.725 867.772) rotate(25) scale(0.947)" stroke-width="1.742"/>
+      <circle cx="614.496" cy="868.08" r="1.867"/>
+      <circle cx="253.097" cy="870.091" r="3.734"/>
+      <circle cx="699.994" cy="870.146" r="1.814"/>
+      <use xlink:href="#sparkle" transform="translate(367.1 871.398) rotate(-12) scale(1.024)" stroke-width="1.611"/>
+      <circle cx="634.85" cy="874.556" r="1.688"/>
+      <circle cx="52.959" cy="876.299" r="1.913"/>
+      <use xlink:href="#tiny-rays" transform="translate(236.75 876.923) rotate(-31) scale(1.437)" stroke-width="1.148"/>
+      <use xlink:href="#tiny-rays" transform="translate(236.75 -3.077) rotate(-31) scale(1.437)" stroke-width="1.148"/>
+      <circle cx="123.059" cy="877.165" r="3.323"/>
+      <circle cx="123.059" cy="-2.835" r="3.323"/>
+      <circle cx="425.038" cy="878.391" r="2.209"/>
+      <circle cx="425.038" cy="-1.609" r="2.209"/>
+    </g>
+    <pattern id="wallpaper" width="720" height="880" patternUnits="userSpaceOnUse">
+      <rect width="720" height="880" fill="#0b1014"/>
+      <use xlink:href="#accents"/>
+      <use xlink:href="#doodles"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="880" fill="url(#wallpaper)"/>
+</svg>
