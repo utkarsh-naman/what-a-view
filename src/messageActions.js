@@ -149,15 +149,17 @@ export async function copyMessage(chat, message) {
   return "Attachment copied as a data link for compatible apps.";
 }
 
-export function changeMessageSelection(selection, index, extend) {
-  if (extend && selection) {
+export function changeSelection(selection, item, extend, order) {
+  const from = order ? order.indexOf(selection?.anchor) : selection?.anchor;
+  const to = order ? order.indexOf(item) : item;
+  if (extend && selection && from != null && from >= 0 && to >= 0) {
     const { anchor, base = selection.ids } = selection;
     const ids = new Set(base);
-    for (let position = Math.min(anchor, index); position <= Math.max(anchor, index); position++) ids.add(position);
-    return { ids, anchor, cursor: index, base };
+    for (let position = Math.min(from, to); position <= Math.max(from, to); position++) ids.add(order ? order[position] : position);
+    return { ids, anchor, cursor: item, base };
   }
   const ids = new Set(selection?.ids);
-  if (ids.has(index)) ids.delete(index);
-  else ids.add(index);
-  return ids.size ? { ids, anchor: index, cursor: index } : null;
+  if (ids.has(item)) ids.delete(item);
+  else ids.add(item);
+  return ids.size ? { ids, anchor: item, cursor: item } : null;
 }

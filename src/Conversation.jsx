@@ -3,7 +3,7 @@ import { Archive, ArrowLeft, ArrowLeftRight, ChevronDown, FilePlus2, FileText, F
 import { Virtuoso } from "react-virtuoso";
 import { formatDate, MessageBubble } from "./ChatContent";
 import { Avatar, ChatRemovalActions, IconButton, useObjectUrl } from "./Controls";
-import { changeMessageSelection, copyMessage, messageMarkId } from "./messageActions";
+import { changeSelection, copyMessage, messageMarkId } from "./messageActions";
 import { MessageMenu, SelectionToolbar } from "./MessageTools";
 
 function DateDivider({ date }) {
@@ -55,7 +55,7 @@ export default function Conversation({ chat, details, onDetails, onClose, onPrev
   }
 
   function selectMessage(index, extend) {
-    setSelection(current => changeMessageSelection(current, index, extend));
+    setSelection(current => changeSelection(current, index, extend));
   }
 
   function onSelectionKeyDown(event) {
@@ -127,7 +127,7 @@ export default function Conversation({ chat, details, onDetails, onClose, onPrev
           data={messages}
           components={listComponents}
           computeItemKey={(_, message) => message.id}
-          initialTopMostItemIndex={{ index: messages.length - 1, align: "end" }}
+          initialTopMostItemIndex={jump ? { index: jump.id, align: "center" } : { index: messages.length - 1, align: "end" }}
           alignToBottom
           itemContent={(index, message) => {
             const key = messageMarkId(chat, message);

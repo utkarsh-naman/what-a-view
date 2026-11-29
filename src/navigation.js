@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-const libraryRoute = { chatId: null, details: null, dialog: null };
+export const libraryRoute = { chatId: null, details: null, dialog: null, sidebar: null };
 const initialEntry = { route: libraryRoute, parents: [] };
+
+function sameRoute(a, b) {
+  return Object.keys(libraryRoute).every(key => (a[key] ?? null) === (b[key] ?? null));
+}
 
 export function useViewerNavigation() {
   const [entry, setEntry] = useState(() => window.history.state?.viewer || initialEntry);
@@ -30,7 +34,7 @@ export function useViewerNavigation() {
 
   function go(route, replace = false) {
     const previous = current.current;
-    if (Object.keys(route).every(key => route[key] === previous.route[key])) return;
+    if (sameRoute(route, previous.route)) return;
     const next = { route, parents: replace ? previous.parents : [...previous.parents, previous.route] };
     window.history[replace ? "replaceState" : "pushState"]({ viewer: next }, "");
     current.current = next;
@@ -39,7 +43,7 @@ export function useViewerNavigation() {
 
   function returnTo(route, replaceIfMissing = true) {
     const { parents } = current.current;
-    const index = parents.findLastIndex(parent => Object.keys(route).every(key => route[key] === parent[key]));
+    const index = parents.findLastIndex(parent => sameRoute(route, parent));
     if (index >= 0) window.history.go(index - parents.length);
     else go(route, replaceIfMissing);
   }

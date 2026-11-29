@@ -7,16 +7,15 @@ import { Dialog, IconButton } from "./Controls";
 import Conversation from "./Conversation";
 import EditProfile from "./EditProfile";
 import ImportPane from "./ImportPane";
-import { clearChatExport, deleteChat, importChat, readLibrary, saveChat, savePreferences, updateChatExport } from "./library";
+import { clearChatExport, importChat, readLibrary, removeChatPreferences, saveChat, saveChatRemoval, savePreferences, updateChatExport } from "./library";
 import { attachmentDragType } from "./messageActions";
 import { DownloadMessages } from "./MessageTools";
-import { useViewerNavigation } from "./navigation";
+import { libraryRoute, useViewerNavigation } from "./navigation";
 import { Sidebar } from "./Sidebar";
 
 const minSidebarWidth = 265;
 const maxSidebarWidth = 510;
 const initialPreferences = { sidebarWidth: 362, theme: "dark", lists: [], chats: {} };
-const libraryRoute = { chatId: null, details: null, dialog: null };
 const sharedViews = ["media", "links", "docs"];
 
 function NewList({ lists, onClose, onCreate }) {
@@ -57,17 +56,20 @@ function ViewerSettings({ theme, onChange, onClose }) {
   );
 }
 
-function ChatRemovalDialog({ name, deleting, busy, error, onClose, onConfirm }) {
+function ChatRemovalDialog({ chats, deleting, busy, error, onClose, onConfirm }) {
   const verb = deleting ? "Delete" : "Clear";
+  const multiple = chats.length > 1;
+  const title = `${verb} ${multiple ? `${chats.length.toLocaleString()} chats` : "chat"}?`;
+  const target = multiple ? <strong>these {chats.length.toLocaleString()} chats</strong> : <strong>{chats[0].name}</strong>;
   return (
-    <Dialog label={`${verb} chat?`} role="alertdialog" onClose={() => { if (!busy) onClose(); }}>
+    <Dialog label={title} role="alertdialog" onClose={() => { if (!busy) onClose(); }}>
       <div className="dialog-content">
-        <div className="dialog-heading"><h2>{verb} chat?</h2></div>
-        <p className="dialog-copy">{deleting ? <>Delete <strong>{name}</strong> and all of its contents from WhatsZip?</> : <>Remove all messages and attachments from <strong>{name}</strong>? The chat stays in your list.</>}</p>
+        <div className="dialog-heading"><h2>{title}</h2></div>
+        <p className="dialog-copy">{deleting ? <>Delete {target} and all {multiple ? "their" : "its"} contents from WhatsZip?</> : <>Remove all messages and attachments from {target}? {multiple ? "The chats stay" : "The chat stays"} in your list.</>}</p>
         {error && <p className="field-error" role="alert">{error}</p>}
         <div className="dialog-actions">
           <button className="button secondary" autoFocus disabled={busy} onClick={onClose}>Cancel</button>
-          <button className="button danger" disabled={busy} onClick={onConfirm}>{busy ? (deleting ? "Deleting…" : "Clearing…") : `${verb} chat`}</button>
+          <button className="button danger" disabled={busy} onClick={onConfirm}>{busy ? (deleting ? "Deleting…" : "Clearing…") : `${verb} ${multiple ? "chats" : "chat"}`}</button>
         </div>
       </div>
     </Dialog>
@@ -84,9 +86,11 @@ function App() {
   const [folder, setFolder] = useState("all");
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(null);
+  const [chatSelection, setChatSelection] = useState(null);
   const [replacement, setReplacement] = useState(null);
   const [downloadRequest, setDownloadRequest] = useState(null);
   const [removalError, setRemovalError] = useState("");
+  const [bulkRemovalIds, setBulkRemovalIds] = useState([]);
   const [jump, setJump] = useState(null);
   const [notice, setNotice] = useState(null);
   const [dragging, setDragging] = useState(false);
@@ -156,7 +160,9 @@ function App() {
   const closeMenu = useCallback(() => setMenu(null), []);
   const chat = chats.find(entry => entry.id === activeId);
   const removal = /^(clear|delete):(.+)$/.exec(modal || "");
-  const removalChat = removal && chats.find(entry => entry.id === removal[2]);
+  const bulkRemoval = removal?.[2] === "selection";
+  const removalIds = new Set(bulkRemoval ? bulkRemovalIds : removal ? [removal[2]] : []);
+  const removalChats = removal ? chats.filter(entry => removalIds.has(entry.id)) : [];
   const deleting = removal?.[1] === "delete";
   const previewMessage = modal?.startsWith("preview:") ? chat?.messages[Number(modal.slice(8))] : null;
   const previewFile = previewMessage ? attachmentFile(chat, previewMessage) : null;
@@ -171,8 +177,20 @@ function App() {
     if (id === activeId && id) return;
     setJump(null);
     closeMenu();
-    if (id) go({ ...libraryRoute, chatId: id }, Boolean(activeId) && !details);
-    else returnTo(libraryRoute);
+    const library = { ...libraryRoute, sidebar: route.sidebar ?? null };
+    if (id) go({ ...library, chatId: id }, Boolean(activeId) && !details);
+    else returnTo(library);
+  }
+
+  function showStarred() {
+    closeMenu();
+    setChatSelection(null);
+    go({ ...route, sidebar: "starred" });
+  }
+
+  function openStarredMessage(chatId, messageId) {
+    openChat(chatId);
+    setJump({ id: messageId, chatId });
   }
 
   function openDetails(view) {
@@ -203,6 +221,7 @@ function App() {
 
   function selectFolder(id) {
     setFolder(id);
+    setChatSelection(null);
     closeMenu();
   }
 
@@ -271,6 +290,7 @@ function App() {
       if (imported.length) {
         setStoredChats(current => [...current, ...imported]);
         setFolder("all");
+        setChatSelection(null);
         setQuery("");
         openChat(imported[0].id);
       }
@@ -360,37 +380,34 @@ function App() {
     setModal(`${action}:${id}`);
   }
 
+  function requestBulkRemoval(ids, action) {
+    if (chatOperationRunning.current || !ids.length) return;
+    setBulkRemovalIds(ids);
+    requestChatRemoval("selection", action);
+  }
+
   async function confirmChatRemoval() {
-    if (!removalChat || chatOperationRunning.current) return;
-    const id = removalChat.id;
+    if (!removalChats.length || chatOperationRunning.current) return;
+    const ids = new Set(removalChats.map(entry => entry.id));
     chatOperationRunning.current = true;
     setBusy(true);
     setRemovalError("");
 
     try {
-      if (deleting) {
-        if (persistence.current) await deleteChat(id);
-        setStoredChats(entries => entries.filter(entry => entry.id !== id));
-        setPreferences(current => {
-          if (!current.chats[id]) return current;
-          const chatPreferences = { ...current.chats };
-          delete chatPreferences[id];
-          return { ...current, chats: chatPreferences };
-        });
-      } else {
-        const cleared = clearChatExport(removalChat);
-        if (persistence.current) await saveChat(cleared);
-        setStoredChats(entries => entries.map(entry => entry.id === id ? cleared : entry));
-        updateChat(id, { starredMessages: [], pinnedMessages: [] });
-      }
-      setJump(current => current?.chatId === id ? null : current);
+      const cleared = deleting ? null : removalChats.map(clearChatExport);
+      if (persistence.current) await saveChatRemoval(ids, cleared);
+      const updated = new Map(cleared?.map(entry => [entry.id, entry]));
+      setStoredChats(entries => deleting ? entries.filter(entry => !ids.has(entry.id)) : entries.map(entry => updated.get(entry.id) || entry));
+      setPreferences(current => removeChatPreferences(current, ids, deleting));
+      if (bulkRemoval) setChatSelection(null);
+      setJump(current => ids.has(current?.chatId) ? null : current);
 
       const currentRoute = getCurrentRoute();
-      if (deleting && currentRoute.chatId === id) returnTo(libraryRoute);
+      if (deleting && ids.has(currentRoute.chatId)) returnTo({ ...libraryRoute, sidebar: currentRoute.sidebar ?? null });
       else if (currentRoute.dialog === modal) returnTo({ ...currentRoute, dialog: null });
-      setNotice({ text: deleting ? "Chat deleted." : "Chat cleared.", error: false });
+      setNotice({ text: `${ids.size === 1 ? "Chat" : `${ids.size.toLocaleString()} chats`} ${deleting ? "deleted" : "cleared"}.`, error: false });
     } catch {
-      const text = deleting ? "Couldn’t delete this chat. Try again." : "Couldn’t clear this chat. Try again.";
+      const text = `Couldn’t ${deleting ? "delete" : "clear"} ${ids.size === 1 ? "this chat" : "these chats"}. Try again.`;
       if (getCurrentRoute().dialog === modal) setRemovalError(text);
       else setNotice({ text, error: true });
     } finally {
@@ -410,6 +427,19 @@ function App() {
   function archiveChat(entry) {
     updateChat(entry.id, { archived: !entry.archived, pinnedAt: null });
     if (entry.id === activeId && !entry.archived) openChat(null);
+  }
+
+  function archiveSelectedChats(ids) {
+    if (chatOperationRunning.current || !ids.length) return;
+    const archived = folder !== "archive";
+    setPreferences(current => {
+      const next = { ...current.chats };
+      for (const id of ids) next[id] = { ...next[id], archived, pinnedAt: null };
+      return { ...current, chats: next };
+    });
+    setChatSelection(null);
+    if (archived && ids.includes(activeId)) openChat(null);
+    setNotice({ text: `${ids.length === 1 ? "Chat" : `${ids.length.toLocaleString()} chats`} ${archived ? "archived" : "unarchived"}.`, error: false });
   }
 
   function toggleMembership(entry, listId) {
@@ -491,7 +521,9 @@ function App() {
         style={{ "--sidebar-width": `${preferences.sidebarWidth}px` }}>
         <Sidebar chats={chats} visibleChats={visibleChats} archivedCount={archivedCount} folder={folder} setFolder={selectFolder} query={query} setQuery={value => { setQuery(value); closeMenu(); }}
           lists={preferences.lists} ready={ready} busy={busy} activeId={activeId} onOpen={openChat} onImport={chooseFiles} onNewList={() => setModal("list")} menu={menu} setMenu={setMenu}
-          closeMenu={closeMenu} onPin={pinChat} onArchive={archiveChat} onMembership={toggleMembership} onRemove={requestChatRemoval} />
+          closeMenu={closeMenu} onPin={pinChat} onArchive={archiveChat} onMembership={toggleMembership} onRemove={requestChatRemoval}
+          selection={chatSelection} setSelection={setChatSelection} onArchiveSelection={archiveSelectedChats} onRemoveSelection={requestBulkRemoval}
+          showStarred={route.sidebar === "starred"} onShowStarred={showStarred} onCloseStarred={() => returnTo({ ...route, sidebar: null })} onOpenStarredMessage={openStarredMessage} />
         <div className="sidebar-divider" />
         <div className="sidebar-resizer" role="separator" tabIndex={0} aria-label="Resize chat sidebar" aria-orientation="vertical"
           aria-controls="chat-library" aria-valuemin={minSidebarWidth} aria-valuemax={maxSidebarWidth} aria-valuenow={preferences.sidebarWidth}
@@ -544,7 +576,7 @@ function App() {
           setNotice({ text: "ZIP download started.", error: false });
         }} />
       )}
-      {removalChat && <ChatRemovalDialog name={removalChat.name} deleting={deleting} busy={busy} error={removalError} onClose={() => setModal(null)} onConfirm={confirmChatRemoval} />}
+      {removalChats.length > 0 && <ChatRemovalDialog chats={removalChats} deleting={deleting} busy={busy} error={removalError} onClose={() => setModal(null)} onConfirm={confirmChatRemoval} />}
       {modal === "replace" && replacement && chat?.id === replacement.current.id && <Dialog label="Replace chat?" role="alertdialog" onClose={() => { if (!busy) setModal(null); }}>
         <div className="dialog-content">
           <div className="dialog-heading"><h2>Replace chat?</h2></div>

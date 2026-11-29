@@ -45,18 +45,37 @@ async function save(store, value, key) {
 export const saveChat = (chat) => save("chats", chat);
 export const savePreferences = (preferences) => save("preferences", preferences, "workspace");
 
-export async function deleteChat(id) {
+export function removeChatPreferences(workspace, ids, deleting) {
+  if (!workspace?.chats) return workspace;
+  const chats = { ...workspace.chats };
+  let changed = false;
+  for (const id of ids) {
+    const chat = chats[id];
+    if (!chat) continue;
+    if (deleting) {
+      delete chats[id];
+      changed = true;
+    } else if (chat.starredMessages || chat.pinnedMessages) {
+      const { starredMessages, pinnedMessages, ...remaining } = chat;
+      chats[id] = remaining;
+      changed = true;
+    }
+  }
+  return changed ? { ...workspace, chats } : workspace;
+}
+
+export async function saveChatRemoval(ids, cleared) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(["chats", "preferences"], "readwrite");
-    transaction.objectStore("chats").delete(id);
+    const chats = transaction.objectStore("chats");
+    if (cleared) for (const chat of cleared) chats.put(chat);
+    else for (const id of ids) chats.delete(id);
     const preferences = transaction.objectStore("preferences");
     const request = preferences.get("workspace");
     request.onsuccess = () => {
-      const workspace = request.result;
-      if (!workspace?.chats?.[id]) return;
-      delete workspace.chats[id];
-      preferences.put(workspace, "workspace");
+      const updated = removeChatPreferences(request.result, ids, !cleared);
+      if (updated !== request.result) preferences.put(updated, "workspace");
     };
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error);
