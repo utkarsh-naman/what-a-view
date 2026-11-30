@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from "react";
-import { Archive, ArchiveRestore, Check, Eraser, Folder, Import, MoreVertical, Pin, PinOff, Plus, Search, SquareCheck, Star, Trash2, X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Archive, ArchiveRestore, Check, ChevronRight, Eraser, Folder, Import, MoreVertical, Pencil, Pin, PinOff, Plus, Search, SquareCheck, Star, Trash2, X } from "lucide-react";
 import { formatDate, messageDisplayText } from "./ChatContent";
-import { Avatar, ChatRemovalActions, IconButton, SearchField, useObjectUrl } from "./Controls";
+import { Avatar, ChatRemovalActions, IconButton, positionSidebarMenu, SearchField, useObjectUrl } from "./Controls";
 import { changeSelection } from "./messageActions";
 import StarredSidebar from "./StarredSidebar";
 
@@ -13,8 +13,8 @@ function ChatRow({ chat, active, menu, checked, onOpen, onMenu, onCheck }) {
   const preview = last?.attachmentType ? last.attachmentName || "Attachment" : messageDisplayText(last);
 
   return (
-    <li className={`chat-row${active ? " selected" : ""}${checked ? " checked-chat" : ""}`} data-chat-id={chat.id}>
-      {checked !== undefined && <input type="checkbox" className="chat-row-check" aria-label={`Select ${chat.name}`} checked={checked} readOnly onClick={onCheck} />}
+    <li className={`chat-row${active ? " selected" : ""}`} data-chat-id={chat.id}>
+      {checked !== undefined && <input type="checkbox" className="selection-checkbox chat-row-check" aria-label={`Select ${chat.name}`} checked={checked} readOnly onClick={onCheck} />}
       <button className="chat-row-open" onClick={onOpen} aria-current={active ? "true" : undefined}>
         <Avatar name={chat.name} photoUrl={photoUrl} />
         <span className="chat-row-content"><strong>{chat.name}</strong><span>{preview || chat.sourceName || "No messages"}</span></span>
@@ -28,16 +28,42 @@ function ChatRow({ chat, active, menu, checked, onOpen, onMenu, onCheck }) {
   );
 }
 
-function ChatActions({ menu, chat, lists, busy, onClose, onPin, onArchive, onMembership, onRemove }) {
+function ChatActions({ menu, chat, lists, busy, onClose, onPin, onArchive, onMembership, onRemove, onCreateList }) {
   const element = useRef(null);
+  const submenu = useRef(null);
+  const listButton = useRef(null);
+  const [flyout, setFlyout] = useState(null);
+
+  useEffect(() => {
+    if (flyout?.focus) submenu.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [flyout]);
+
+  function openFlyout(focus = false) {
+    const menuBounds = element.current.getBoundingClientRect();
+    const buttonBounds = listButton.current.getBoundingClientRect();
+    const width = 196;
+    const height = Math.min((lists.length + 1) * 37 + 12, 280, window.innerHeight - 16);
+    const rightFits = menuBounds.right + width + 8 <= window.innerWidth;
+    const leftFits = menuBounds.left >= width + 8;
+    const side = rightFits || leftFits;
+    const left = rightFits ? menuBounds.right - 1 : leftFits ? menuBounds.left - width + 1 : Math.max(8, menuBounds.right - width);
+    const preferredTop = side ? buttonBounds.top : buttonBounds.bottom;
+    const top = Math.max(8, Math.min(preferredTop, window.innerHeight - height - 8));
+    setFlyout({ focus, position: { left, top, maxHeight: height } });
+  }
 
   useEffect(() => {
     function closeOutside(e) {
-      if (!element.current?.contains(e.target) && !menu.anchor.contains(e.target)) onClose();
+      if (!element.current?.contains(e.target) && !submenu.current?.contains(e.target) && !menu.anchor.contains(e.target)) onClose();
     }
     function closeOnEscape(e) {
       if (e.key === "Escape") {
         e.stopPropagation();
+        if (submenu.current) {
+          setFlyout(null);
+          listButton.current.focus();
+          return;
+        }
         menu.anchor.focus();
         onClose();
       }
@@ -58,25 +84,39 @@ function ChatActions({ menu, chat, lists, busy, onClose, onPin, onArchive, onMem
   }
 
   return (
-    <div className="chat-actions" ref={element} role="group" aria-label={`Actions for ${chat.name}`} style={menu.position}>
-      {!chat.archived && <button onClick={() => act(onPin)}>{chat.pinnedAt ? <PinOff size={16} /> : <Pin size={16} />}{chat.pinnedAt ? "Unpin chat" : "Pin chat"}</button>}
-      <button onClick={() => act(onArchive)}>{chat.archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}{chat.archived ? "Unarchive chat" : "Archive chat"}</button>
-      {lists.length > 0 && <div className="action-section">
-        <span>Lists</span>
+    <>
+      <div className="chat-actions" ref={element} role="group" aria-label={`Actions for ${chat.name}`} style={menu.position} onPointerOver={event => {
+        const button = event.target.closest("button");
+        if (flyout && button && button !== listButton.current) setFlyout(null);
+      }}>
+        {!chat.archived && <button onClick={() => act(onPin)}>{chat.pinnedAt ? <PinOff size={16} /> : <Pin size={16} />}{chat.pinnedAt ? "Unpin chat" : "Pin chat"}</button>}
+        <button onClick={() => act(onArchive)}>{chat.archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}{chat.archived ? "Unarchive chat" : "Archive chat"}</button>
+        <button type="button" ref={listButton} aria-expanded={Boolean(flyout)} aria-controls="chat-list-flyout"
+          onPointerEnter={event => { if (event.pointerType !== "touch" && !flyout) openFlyout(); }}
+          onClick={event => openFlyout(event.detail === 0)} onKeyDown={event => {
+            if (event.key === "ArrowRight") { event.preventDefault(); openFlyout(true); }
+          }}><Folder size={16} /> <span>Add to list</span><ChevronRight size={15} /></button>
+        <div className="action-section"><ChatRemovalActions disabled={busy} onAction={action => act(() => onRemove(action))} /></div>
+      </div>
+      {flyout && <div className="chat-actions list-flyout" id="chat-list-flyout" ref={submenu} role="group" aria-label="Add to list" style={flyout.position} onKeyDown={event => {
+        if (event.key === "ArrowLeft") { event.preventDefault(); setFlyout(null); listButton.current.focus(); }
+      }}>
         {lists.map(list => {
           const included = chat.listIds?.includes(list.id) || false;
-          return <button key={list.id} aria-pressed={included} onClick={() => act(() => onMembership(list.id))}><Folder size={16} /> <span>{list.name}</span>{included && <Check size={15} />}</button>;
+          return <button key={list.id} aria-pressed={included} onClick={() => act(() => onMembership(list.id))}><span>{list.name}</span>{included && <Check size={15} />}</button>;
         })}
+        <div className={lists.length ? "action-section" : undefined}><button onClick={() => act(onCreateList)}><Plus size={16} /> Create list</button></div>
       </div>}
-      <div className="action-section"><ChatRemovalActions disabled={busy} onAction={action => act(() => onRemove(action))} /></div>
-    </div>
+    </>
   );
 }
 
-export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder, query, setQuery, lists, ready, busy, activeId, onOpen, onImport, onNewList, menu, setMenu, closeMenu, onPin, onArchive, onMembership, onRemove, selection, setSelection, onArchiveSelection, onRemoveSelection, showStarred, onShowStarred, onCloseStarred, onOpenStarredMessage }) {
+export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder, query, setQuery, focusSearch, onSearchFocused, lists, ready, busy, activeId, onOpen, onImport, onNewList, onListAction, menu, setMenu, closeMenu, onPin, onArchive, onMembership, onRemove, selection, setSelection, onArchiveSelection, onRemoveSelection, showStarred, onShowStarred, onCloseStarred, onOpenStarredMessage, onUnstar, onRequestUnstarAll }) {
   const panel = useRef(null);
   const options = useRef(null);
+  const listOptions = useRef(null);
   const selectAll = useRef(null);
+  const [chosenList, setChosenList] = useState(null);
   const menuChat = chats.find(chat => chat.id === menu?.id);
   const selecting = Boolean(selection);
   const visibleIds = visibleChats.map(chat => chat.id);
@@ -120,33 +160,48 @@ export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder,
     action();
   }
 
-  if (showStarred) return <StarredSidebar chats={chats} onClose={onCloseStarred} onOpenMessage={onOpenStarredMessage} onSelectChats={() => {
-    startSelecting();
-    onCloseStarred();
-  }} />;
+  function chooseList(event, id) {
+    setFolder(id);
+    const popup = listOptions.current;
+    if (popup.matches(":popover-open") && id === chosenList) {
+      popup.hidePopover();
+      return;
+    }
+    setChosenList(id);
+    positionSidebarMenu(popup, event.currentTarget);
+    if (!popup.matches(":popover-open")) popup.showPopover({ source: event.currentTarget });
+    popup.querySelector("button").focus({ preventScroll: true });
+  }
+
+  function moveListAction(event) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+    const index = buttons.indexOf(document.activeElement);
+    const direction = event.key === "ArrowDown" ? 1 : -1;
+    buttons[(index + direction + buttons.length) % buttons.length].focus();
+  }
+
+  if (showStarred) return <StarredSidebar chats={chats} focusSearch={focusSearch} onSearchFocused={onSearchFocused} onClose={onCloseStarred} onOpenMessage={onOpenStarredMessage} onUnstar={onUnstar} onRequestUnstarAll={onRequestUnstarAll} />;
 
   return (
     <aside className="sidebar" id="chat-library" aria-label="Chat library" ref={panel} tabIndex={-1} onKeyDown={handleSelectionKey}>
       <div className="sidebar-tools">
         <div className="sidebar-title"><h1>Chats</h1>
-          <IconButton label={selecting ? "Selected chat actions" : "Chats menu"} popovertarget="sidebar-options" onClick={event => {
-            const { right, bottom } = event.currentTarget.getBoundingClientRect();
-            options.current.style.left = `${Math.max(8, Math.min(right - 196, window.innerWidth - 204))}px`;
-            options.current.style.top = `${bottom + 4}px`;
-          }}><MoreVertical size={20} /></IconButton>
+          <IconButton label={selecting ? "Selected chat actions" : "Chats menu"} popovertarget="sidebar-options" onClick={event => positionSidebarMenu(options.current, event.currentTarget)}><MoreVertical size={20} /></IconButton>
         </div>
         {selecting ? <div className="chat-selection-bar">
           <IconButton label="Exit chat selection" onClick={() => setSelection(null)}><X size={19} /></IconButton>
           <span role="status">{selectedIds.length.toLocaleString()} selected</span>
-          <label><input ref={selectAll} type="checkbox" checked={allChecked} disabled={!visibleIds.length} onChange={() => {
+          <label><input className="selection-checkbox" ref={selectAll} type="checkbox" checked={allChecked} disabled={!visibleIds.length} onChange={() => {
             setSelection(allChecked ? emptySelection : { ids: new Set(visibleIds), anchor: visibleIds[0], cursor: visibleIds[0] });
           }} />{allChecked ? "Deselect all" : "Select all"}</label>
         </div> : <>
-          <SearchField value={query} onChange={setQuery} label="Find a chat"><Search size={16} /></SearchField>
+          <SearchField value={query} onChange={setQuery} label="Find a chat" focusRequested={focusSearch} onSearchFocused={onSearchFocused} shortcut="Control+Alt+Shift+S"><Search size={16} /></SearchField>
           <div className="list-buttons" role="group" aria-label="Chat lists">
             <button aria-pressed={folder === "all"} onClick={() => setFolder("all")}>All chats</button>
-            {lists.map(list => <button key={list.id} aria-pressed={folder === list.id} onClick={() => setFolder(list.id)}><span>{list.name}</span></button>)}
-            <IconButton className="add-list" label="Create list" disabled={!ready} onClick={onNewList}><Plus size={17} /></IconButton>
+            {lists.map(list => <button key={list.id} aria-pressed={folder === list.id} aria-controls="custom-list-options" onClick={event => chooseList(event, list.id)}><span>{list.name}</span></button>)}
+            <IconButton className="add-list" label="Create list" aria-keyshortcuts="Control+Alt+L" disabled={!ready} onClick={() => onNewList()}><Plus size={17} /></IconButton>
           </div>
         </>}
       </div>
@@ -195,7 +250,11 @@ export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder,
           <button disabled={!visibleIds.length} onClick={() => chooseOption(startSelecting)}><SquareCheck size={16} /> Select chats</button>
         </>}
       </div>
-      {menuChat && !selecting && <ChatActions menu={menu} chat={menuChat} lists={lists} busy={busy} onClose={closeMenu} onPin={() => onPin(menuChat)} onArchive={() => onArchive(menuChat)} onMembership={(id) => onMembership(menuChat, id)} onRemove={action => onRemove(menuChat.id, action)} />}
+      {!selecting && <div id="custom-list-options" className="chat-actions sidebar-options" ref={listOptions} popover="auto" role="group" aria-label="List options" onKeyDown={moveListAction}>
+        <button onClick={() => { listOptions.current.hidePopover(); onListAction(chosenList, "edit"); }}><Pencil size={16} /> Edit list</button>
+        <button className="danger" onClick={() => { listOptions.current.hidePopover(); onListAction(chosenList, "remove"); }}><Trash2 size={16} /> Remove list</button>
+      </div>}
+      {menuChat && !selecting && <ChatActions key={menuChat.id} menu={menu} chat={menuChat} lists={lists} busy={busy} onClose={closeMenu} onPin={() => onPin(menuChat)} onArchive={() => onArchive(menuChat)} onMembership={id => onMembership(menuChat, id)} onRemove={action => onRemove(menuChat.id, action)} onCreateList={() => onNewList(menuChat.id)} />}
     </aside>
   );
 }

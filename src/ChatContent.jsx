@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Dialog, IconButton, useObjectUrl } from "./Controls";
 import { AudioLines, Download, FileText, Paperclip, Phone, Pin, Play, Star, X, ZoomIn } from "lucide-react";
-import { attachmentFile, dragAttachment, isAttachmentOnly, isVoiceCall, voiceCallLabel } from "./messageActions";
+import { attachmentFile, dragAttachment, isAttachmentOnly, isEditedMessage, isVoiceCall, messageDisplayText, voiceCallLabel } from "./messageActions";
 
 export { attachmentFile, messageDisplayText } from "./messageActions";
 
@@ -101,8 +101,8 @@ export function MessageBubble({ message, own, isTarget, chat, onPreview, actions
         {message.attachmentType && <Attachment message={message} chat={chat} onPreview={onPreview} />}
         {voiceCall ? (
           <div className="voice-call"><span className="voice-call-icon"><Phone size={16} aria-hidden="true" /></span><strong>{voiceCallLabel}</strong></div>
-        ) : !isAttachmentOnly(message) && <MessageText text={message.text} />}
-        <div className="message-meta">{marks}{message.time}</div>
+        ) : !isAttachmentOnly(message) && <MessageText text={messageDisplayText(message)} />}
+        <div className="message-meta">{marks}{isEditedMessage(message) && <span>Edited</span>}<time>{message.time}</time></div>
         {actions}
       </article>
     </div>

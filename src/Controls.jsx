@@ -5,6 +5,12 @@ export function IconButton({ label, className = "", children, ...props }) {
   return <button type="button" className={`icon-button ${className}`} aria-label={label} title={label} {...props}>{children}</button>;
 }
 
+export function positionSidebarMenu(menu, anchor) {
+  const { right, bottom } = anchor.getBoundingClientRect();
+  menu.style.left = `${Math.max(8, Math.min(right - 196, window.innerWidth - 204))}px`;
+  menu.style.top = `${bottom + 4}px`;
+}
+
 export function ChatRemovalActions({ disabled, onAction }) {
   return <>
     <button type="button" className="danger" disabled={disabled} onClick={() => onAction("clear")}><Eraser size={16} /> Clear chat</button>
@@ -12,11 +18,19 @@ export function ChatRemovalActions({ disabled, onAction }) {
   </>;
 }
 
-export function SearchField({ value, onChange, label, children, autoFocus }) {
+export function SearchField({ value, onChange, label, children, autoFocus, focusRequested, onSearchFocused, shortcut }) {
+  const input = useRef(null);
+
+  useEffect(() => {
+    if (!focusRequested) return;
+    input.current.focus();
+    onSearchFocused();
+  }, [focusRequested, onSearchFocused]);
+
   return (
     <div className="search-field">
       {children}
-      <input type="search" aria-label={label} placeholder={label} value={value} onChange={e => onChange(e.target.value)} autoFocus={autoFocus} />
+      <input ref={input} type="search" aria-label={label} aria-keyshortcuts={shortcut} placeholder={label} value={value} onChange={e => onChange(e.target.value)} autoFocus={autoFocus} />
       {value && <IconButton label={`Clear ${label.toLowerCase()}`} onClick={() => onChange("")}><X size={15} /></IconButton>}
     </div>
   );
@@ -44,17 +58,18 @@ export function Avatar({ name, photoUrl, size = "regular" }) {
   );
 }
 
-export function Dialog({ label, onClose, className = "", role, children }) {
+export function Dialog({ label, onClose, initialFocus, onKeyDown, className = "", role, children }) {
   const dialog = useRef(null);
 
   useEffect(() => {
     const node = dialog.current;
     node.showModal();
+    initialFocus?.current?.focus();
     return () => node.close();
-  }, []);
+  }, [initialFocus]);
 
   return (
-    <dialog ref={dialog} role={role} aria-label={label} className={`dialog ${className}`} onCancel={(e) => {
+    <dialog ref={dialog} role={role} aria-label={label} className={`dialog ${className}`} onKeyDown={onKeyDown} onCancel={(e) => {
       e.preventDefault();
       onClose();
     }} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>

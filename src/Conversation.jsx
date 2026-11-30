@@ -5,9 +5,13 @@ import { formatDate, MessageBubble } from "./ChatContent";
 import { Avatar, ChatRemovalActions, IconButton, useObjectUrl } from "./Controls";
 import { changeSelection, copyMessage, messageMarkId } from "./messageActions";
 import { MessageMenu, SelectionToolbar } from "./MessageTools";
+import PinnedBanner from "./PinnedBanner";
 
-function DateDivider({ date }) {
-  return <div className="date-divider"><time>{date}</time></div>;
+function DateDivider({ message, onCalendar }) {
+  const label = formatDate(message);
+  return <div className="date-divider">{message.timestamp ? (
+    <button type="button" aria-label={`Go to date, ${label}`} onClick={() => onCalendar(message.timestamp)}><time>{label}</time></button>
+  ) : <time>{label}</time>}</div>;
 }
 
 function ListEdge() {
@@ -17,7 +21,7 @@ function ListEdge() {
 const listComponents = { Header: ListEdge, Footer: ListEdge };
 const dayKey = (message) => message?.timestamp?.toDateString() || message?.date;
 
-export default function Conversation({ chat, details, onDetails, onClose, onPreview, onSender, onZip, onRemove, onMark, onDownload, onFeedback, busy, jump }) {
+export default function Conversation({ chat, pinnedMessages, details, onDetails, onClose, onPreview, onSender, onZip, onRemove, onMark, onDownload, onFeedback, onCalendar, onJump, busy, jump }) {
   const photoUrl = useObjectUrl(chat.photo);
   const list = useRef(null);
   const menu = useRef(null);
@@ -33,7 +37,7 @@ export default function Conversation({ chat, details, onDetails, onClose, onPrev
   const menuKey = menuMessage && messageMarkId(chat, menuMessage);
 
   useEffect(() => {
-    if (jump) list.current?.scrollToIndex({ index: jump.id, align: "center", behavior: "auto" });
+    if (jump) list.current?.scrollToIndex({ index: jump.id, align: jump.align || "center", behavior: "auto" });
   }, [jump]);
 
   function selectAction(action) {
@@ -90,7 +94,7 @@ export default function Conversation({ chat, details, onDetails, onClose, onPrev
   }
 
   return (
-    <main className={`conversation${selection ? " selecting" : ""}`} aria-label={`Conversation with ${chat.name}`} ref={pane} tabIndex={-1} onKeyDown={onSelectionKeyDown}>
+    <main className={`conversation${selection ? " selecting" : ""}${pinnedMessages.length ? " has-pins" : ""}`} aria-label={`Conversation with ${chat.name}`} ref={pane} tabIndex={-1} onKeyDown={onSelectionKeyDown}>
       <header className="conversation-header">
         <IconButton className="mobile-back" label="Back to chats" onClick={onClose}><ArrowLeft size={19} /></IconButton>
         <button className="conversation-contact" onClick={() => onDetails(details === "info" ? null : "info")} aria-label={`Contact info for ${chat.name}`} aria-expanded={Boolean(details)}>
@@ -98,7 +102,7 @@ export default function Conversation({ chat, details, onDetails, onClose, onPrev
           <span><strong>{chat.name}</strong><small>{messages.length.toLocaleString()} {messages.length === 1 ? "message" : "messages"}</small></span>
         </button>
         <div className="conversation-actions">
-          <IconButton label="Search messages" aria-pressed={details === "search"} onClick={() => onDetails(details === "search" ? null : "search")}><Search size={19} /></IconButton>
+          <IconButton label="Search messages" aria-keyshortcuts="Control+Alt+S" aria-pressed={details === "search"} onClick={() => onDetails(details === "search" ? null : "search")}><Search size={19} /></IconButton>
           <IconButton label="Chat options" popovertarget="conversation-options" onClick={event => {
             const anchor = event.currentTarget.getBoundingClientRect();
             menu.current.style.top = `${anchor.bottom + 4}px`;
@@ -120,6 +124,7 @@ export default function Conversation({ chat, details, onDetails, onClose, onPrev
         </div>
       </header>
 
+      <PinnedBanner messages={pinnedMessages} jump={jump} onJump={onJump} />
       <div className="chat-canvas">
         {messages.length ? <Virtuoso
           ref={list}
@@ -127,13 +132,13 @@ export default function Conversation({ chat, details, onDetails, onClose, onPrev
           data={messages}
           components={listComponents}
           computeItemKey={(_, message) => message.id}
-          initialTopMostItemIndex={jump ? { index: jump.id, align: "center" } : { index: messages.length - 1, align: "end" }}
+          initialTopMostItemIndex={jump ? { index: jump.id, align: jump.align || "center" } : { index: messages.length - 1, align: "end" }}
           alignToBottom
           itemContent={(index, message) => {
             const key = messageMarkId(chat, message);
             const selected = selection?.ids.has(index) || false;
             return <>
-              {dayKey(message) !== dayKey(messages[index - 1]) && <DateDivider date={formatDate(message)} />}
+              {dayKey(message) !== dayKey(messages[index - 1]) && <DateDivider message={message} onCalendar={onCalendar} />}
               <div className={`message-item${selected ? " selected-message" : ""}`} onClickCapture={event => {
                 if (event.target.closest(".message-check, .message-action-trigger")) return;
                 if (!selection && !event.ctrlKey && !event.metaKey && !event.shiftKey) return;

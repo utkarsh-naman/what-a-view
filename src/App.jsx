@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpToLine, FolderPlus, Import, Moon, Settings, Sun, X } from "lucide-react";
 import BrandButton from "./BrandButton";
+import ChatCalendar from "./ChatCalendar";
 import ChatDetails from "./ChatDetails";
 import { attachmentFile, Preview } from "./ChatContent";
 import { Dialog, IconButton } from "./Controls";
@@ -8,7 +9,7 @@ import Conversation from "./Conversation";
 import EditProfile from "./EditProfile";
 import ImportPane from "./ImportPane";
 import { clearChatExport, importChat, readLibrary, removeChatPreferences, saveChat, saveChatRemoval, savePreferences, updateChatExport } from "./library";
-import { attachmentDragType } from "./messageActions";
+import { attachmentDragType, messageMarkId } from "./messageActions";
 import { DownloadMessages } from "./MessageTools";
 import { libraryRoute, useViewerNavigation } from "./navigation";
 import { Sidebar } from "./Sidebar";
@@ -18,25 +19,60 @@ const maxSidebarWidth = 510;
 const initialPreferences = { sidebarWidth: 362, theme: "dark", lists: [], chats: {} };
 const sharedViews = ["media", "links", "docs"];
 
-function NewList({ lists, onClose, onCreate }) {
-  const [name, setName] = useState("");
+function ListEditor({ lists, list, onClose, onSave }) {
+  const [name, setName] = useState(list?.name || "");
+  const nameInput = useRef(null);
+  const title = list ? "Edit list" : "Create list";
   const normalizedName = name.trim();
-  const duplicate = lists.some(list => list.name.toLowerCase() === normalizedName.toLowerCase());
+  const duplicate = lists.some(entry => entry.id !== list?.id && entry.name.toLowerCase() === normalizedName.toLowerCase());
 
   return (
-    <Dialog label="Create list" onClose={onClose}>
+    <Dialog label={title} onClose={onClose} initialFocus={nameInput} onKeyDown={event => {
+      if (event.target === nameInput.current || event.ctrlKey || event.altKey || event.metaKey || !["/", "\\"].includes(event.key)) return;
+      event.preventDefault();
+      nameInput.current.focus();
+    }}>
       <form className="dialog-content" onSubmit={e => {
         e.preventDefault();
-        if (normalizedName && !duplicate) onCreate(normalizedName);
+        if (normalizedName && !duplicate) onSave(normalizedName);
       }}>
-        <div className="dialog-heading"><h2>Create list</h2><IconButton label="Close" onClick={onClose}><X size={19} /></IconButton></div>
-        <label className="field-label">List name<input autoFocus required value={name} maxLength={45} onChange={e => setName(e.target.value)} placeholder="e.g. Family" /></label>
+        <div className="dialog-heading"><h2>{title}</h2><IconButton label="Close" onClick={onClose}><X size={19} /></IconButton></div>
+        <label className="field-label">List name<input ref={nameInput} required value={name} maxLength={45} onChange={e => setName(e.target.value)} placeholder="e.g. Family" /></label>
         {duplicate && <p className="field-error" role="alert">A list with this name already exists.</p>}
         <div className="dialog-actions">
           <button type="button" className="button secondary" onClick={onClose}>Cancel</button>
-          <button className="button primary" disabled={!normalizedName || duplicate}><FolderPlus size={17} /> Create list</button>
+          <button className="button primary" disabled={!normalizedName || duplicate}>{list ? "Save changes" : <><FolderPlus size={17} /> Create list</>}</button>
         </div>
       </form>
+    </Dialog>
+  );
+}
+
+function LibraryConfirmation({ title, action, onClose, onConfirm, keyboardRemoval, children }) {
+  const cancel = useRef(null);
+  const confirm = useRef(null);
+
+  function handleKey(event) {
+    if (!keyboardRemoval || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      (event.key === "ArrowLeft" ? cancel : confirm).current.focus();
+    } else if (event.key === "Delete") {
+      event.preventDefault();
+      if (!event.repeat) onConfirm();
+    }
+  }
+
+  return (
+    <Dialog label={title} role="alertdialog" onClose={onClose} initialFocus={cancel} onKeyDown={handleKey}>
+      <div className="dialog-content">
+        <div className="dialog-heading"><h2>{title}</h2></div>
+        <p className="dialog-copy">{children}</p>
+        <div className="dialog-actions">
+          <button className="button secondary" ref={cancel} onClick={onClose}>Cancel</button>
+          <button className="button danger" ref={confirm} onClick={onConfirm}>{action}</button>
+        </div>
+      </div>
     </Dialog>
   );
 }
@@ -85,6 +121,7 @@ function App() {
   const { chatId: activeId, details, dialog: modal } = route;
   const [folder, setFolder] = useState("all");
   const [query, setQuery] = useState("");
+  const [sidebarSearchPending, setSidebarSearchPending] = useState(false);
   const [menu, setMenu] = useState(null);
   const [chatSelection, setChatSelection] = useState(null);
   const [replacement, setReplacement] = useState(null);
@@ -92,6 +129,7 @@ function App() {
   const [removalError, setRemovalError] = useState("");
   const [bulkRemovalIds, setBulkRemovalIds] = useState([]);
   const [jump, setJump] = useState(null);
+  const [calendarStart, setCalendarStart] = useState(null);
   const [notice, setNotice] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [resizing, setResizing] = useState(false);
@@ -158,7 +196,16 @@ function App() {
   ), [storedChats, preferences.chats]);
 
   const closeMenu = useCallback(() => setMenu(null), []);
+  const completeSidebarSearch = useCallback(() => setSidebarSearchPending(false), []);
   const chat = chats.find(entry => entry.id === activeId);
+  const pinnedMessages = useMemo(() => {
+    if (!chat?.pinnedMessages?.length) return [];
+    const marks = new Set(chat.pinnedMessages);
+    return chat.messages.filter(message => marks.has(messageMarkId(chat, message))).reverse();
+  }, [chat]);
+  const listAction = /^list:(add|edit|remove):(.+)$/.exec(modal || "");
+  const listEditorTarget = listAction && preferences.lists.find(list => list.id === listAction[2]);
+  const listChatTarget = listAction?.[1] === "add" && chats.find(entry => entry.id === listAction[2]);
   const removal = /^(clear|delete):(.+)$/.exec(modal || "");
   const bulkRemoval = removal?.[2] === "selection";
   const removalIds = new Set(bulkRemoval ? bulkRemovalIds : removal ? [removal[2]] : []);
@@ -193,6 +240,24 @@ function App() {
     setJump({ id: messageId, chatId });
   }
 
+  function unstarMessages(entries) {
+    const byChat = new Map();
+    for (const { chatId, markId } of entries || []) {
+      if (!byChat.has(chatId)) byChat.set(chatId, new Set());
+      byChat.get(chatId).add(markId);
+    }
+    setPreferences(current => {
+      const next = { ...current.chats };
+      for (const [id, state] of Object.entries(current.chats)) {
+        if (!state.starredMessages?.length || (entries && !byChat.has(id))) continue;
+        const starredMessages = entries ? state.starredMessages.filter(key => !byChat.get(id).has(key)) : [];
+        next[id] = { ...state, starredMessages };
+      }
+      return { ...current, chats: next };
+    });
+    setNotice({ text: entries?.length === 1 ? "Message unstarred." : "Messages unstarred.", error: false });
+  }
+
   function openDetails(view) {
     const next = { ...route, details: view, dialog: null };
     if (!view || view === "info") {
@@ -206,6 +271,59 @@ function App() {
   function setModal(dialog) {
     if (dialog) go({ ...route, dialog });
     else returnTo({ ...route, dialog: null });
+  }
+
+  function focusSidebarSearch() {
+    const sidebarHidden = chat && window.matchMedia("(max-width: 760px)").matches;
+    const input = workspace.current.querySelector(".sidebar .search-field input");
+    if (input && !sidebarHidden) {
+      input.focus();
+      return;
+    }
+    setChatSelection(null);
+    setSidebarSearchPending(true);
+    if (sidebarHidden) openChat(null);
+  }
+
+  useLayoutEffect(() => {
+    function handleShortcut(event) {
+      if (!ready || modal || event.defaultPrevented || event.isComposing || !event.ctrlKey || !event.altKey || event.metaKey || event.getModifierState("AltGraph")) return;
+      const key = event.key.toLowerCase();
+      const keys = event.shiftKey ? ["tab", "s"] : ["tab", "s", "l", "n"];
+      if (!keys.includes(key)) return;
+      event.preventDefault();
+      if (event.repeat) return;
+
+      closeMenu();
+      workspace.current.querySelectorAll(":popover-open").forEach(popup => popup.hidePopover());
+      if (key === "l") {
+        setModal("list");
+      } else if (key === "n") {
+        chooseFiles();
+      } else if (key === "s") {
+        if (event.shiftKey || !chat) focusSidebarSearch();
+        else if (details === "search") workspace.current.querySelector(".details-search input")?.focus();
+        else openDetails("search");
+      } else if (visibleChats.length) {
+        const index = visibleChats.findIndex(entry => entry.id === activeId);
+        const offset = event.shiftKey ? -1 : 1;
+        const next = index === -1 ? (event.shiftKey ? visibleChats.length - 1 : 0) : (index + offset + visibleChats.length) % visibleChats.length;
+        openChat(visibleChats[next].id);
+      }
+    }
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  });
+
+  function openCalendar(date) {
+    setCalendarStart(date ?? null);
+    setModal("calendar");
+  }
+
+  function jumpToMessage(id, align = "center") {
+    setJump({ id, chatId: chat.id, align });
+    if (details && window.matchMedia("(max-width: 1120px)").matches) openDetails(null);
+    else if (modal === "calendar") setModal(null);
   }
 
   function navigatePreviewMedia(direction) {
@@ -233,11 +351,11 @@ function App() {
     });
   }
 
-  function markMessages(kind, keys) {
+  function markMessages(kind, keys, value) {
     const field = kind === "star" ? "starredMessages" : "pinnedMessages";
     updateChat(chat.id, previous => {
       const marked = new Set(previous[field]);
-      const remove = keys.every(key => marked.has(key));
+      const remove = value === undefined ? keys.every(key => marked.has(key)) : !value;
       for (const key of keys) {
         if (remove) marked.delete(key);
         else marked.add(key);
@@ -443,15 +561,41 @@ function App() {
   }
 
   function toggleMembership(entry, listId) {
-    const ids = entry.listIds || [];
-    updateChat(entry.id, { listIds: ids.includes(listId) ? ids.filter(id => id !== listId) : [...ids, listId] });
+    updateChat(entry.id, previous => {
+      const ids = previous.listIds || [];
+      return { listIds: ids.includes(listId) ? ids.filter(id => id !== listId) : [...ids, listId] };
+    });
   }
 
-  function createList(name) {
+  function createList(name, chatId) {
     const id = `list-${crypto.getRandomValues(new Uint32Array(2)).join("-")}`;
-    setPreferences(current => ({ ...current, lists: [...current.lists, { id, name }] }));
-    setQuery("");
-    selectFolder(id);
+    setPreferences(current => {
+      const previous = current.chats[chatId];
+      const nextChats = chatId ? { ...current.chats, [chatId]: { ...previous, listIds: [...(previous?.listIds || []), id] } } : current.chats;
+      return { ...current, lists: [...current.lists, { id, name }], chats: nextChats };
+    });
+    if (chatId) setNotice({ text: "List created and chat added.", error: false });
+    else {
+      setQuery("");
+      selectFolder(id);
+    }
+    setModal(null);
+  }
+
+  function renameList(id, name) {
+    setPreferences(current => ({ ...current, lists: current.lists.map(list => list.id === id ? { ...list, name } : list) }));
+    setModal(null);
+  }
+
+  function removeList(id) {
+    setPreferences(current => {
+      const nextChats = { ...current.chats };
+      for (const [chatId, state] of Object.entries(current.chats)) {
+        if (state.listIds?.includes(id)) nextChats[chatId] = { ...state, listIds: state.listIds.filter(listId => listId !== id) };
+      }
+      return { ...current, lists: current.lists.filter(list => list.id !== id), chats: nextChats };
+    });
+    if (folder === id) selectFolder("all");
     setModal(null);
   }
 
@@ -502,7 +646,7 @@ function App() {
     }}>
       <header className="topbar">
         <BrandButton onClick={() => openChat(null)} />
-        <button className="button secondary header-import" onClick={chooseFiles} disabled={!ready || busy}>
+        <button className="button secondary header-import" onClick={chooseFiles} disabled={!ready || busy} aria-keyshortcuts="Control+Alt+N">
           <Import size={17} />
           <span>{busy && !removal ? "Importing…" : "Import chat"}</span>
         </button>
@@ -520,10 +664,13 @@ function App() {
       <div className={`workspace${chat ? " has-chat" : ""}${chat && details ? " has-details" : ""}${resizing ? " is-resizing" : ""}`} ref={workspace}
         style={{ "--sidebar-width": `${preferences.sidebarWidth}px` }}>
         <Sidebar chats={chats} visibleChats={visibleChats} archivedCount={archivedCount} folder={folder} setFolder={selectFolder} query={query} setQuery={value => { setQuery(value); closeMenu(); }}
-          lists={preferences.lists} ready={ready} busy={busy} activeId={activeId} onOpen={openChat} onImport={chooseFiles} onNewList={() => setModal("list")} menu={menu} setMenu={setMenu}
+          focusSearch={sidebarSearchPending && (!chat || !window.matchMedia("(max-width: 760px)").matches)} onSearchFocused={completeSidebarSearch}
+          lists={preferences.lists} ready={ready} busy={busy} activeId={activeId} onOpen={openChat} onImport={chooseFiles} onNewList={id => setModal(id ? `list:add:${id}` : "list")}
+          onListAction={(id, action) => setModal(`list:${action}:${id}`)} menu={menu} setMenu={setMenu}
           closeMenu={closeMenu} onPin={pinChat} onArchive={archiveChat} onMembership={toggleMembership} onRemove={requestChatRemoval}
           selection={chatSelection} setSelection={setChatSelection} onArchiveSelection={archiveSelectedChats} onRemoveSelection={requestBulkRemoval}
-          showStarred={route.sidebar === "starred"} onShowStarred={showStarred} onCloseStarred={() => returnTo({ ...route, sidebar: null })} onOpenStarredMessage={openStarredMessage} />
+          showStarred={route.sidebar === "starred"} onShowStarred={showStarred} onCloseStarred={() => returnTo({ ...route, sidebar: null })} onOpenStarredMessage={openStarredMessage}
+          onUnstar={unstarMessages} onRequestUnstarAll={() => setModal("unstar-all")} />
         <div className="sidebar-divider" />
         <div className="sidebar-resizer" role="separator" tabIndex={0} aria-label="Resize chat sidebar" aria-orientation="vertical"
           aria-controls="chat-library" aria-valuemin={minSidebarWidth} aria-valuemax={maxSidebarWidth} aria-valuenow={preferences.sidebarWidth}
@@ -551,23 +698,30 @@ function App() {
           }} />
 
         {chat ? (
-          <Conversation key={`${chat.id}:${chat.revision || 0}`} chat={chat} details={details} onDetails={openDetails} onClose={() => openChat(null)} onPreview={id => setModal(`preview:${id}`)} onZip={chooseZip} busy={busy}
-            onMark={markMessages} onDownload={requestDownload} onFeedback={(text, error = false) => setNotice({ text, error })}
+          <Conversation key={`conversation:${chat.id}:${chat.revision || 0}`} chat={chat} pinnedMessages={pinnedMessages} details={details} onDetails={openDetails} onClose={() => openChat(null)} onPreview={id => setModal(`preview:${id}`)} onZip={chooseZip} busy={busy}
+            onMark={markMessages} onDownload={requestDownload} onFeedback={(text, error = false) => setNotice({ text, error })} onCalendar={openCalendar}
+            onJump={jumpToMessage}
             onRemove={action => requestChatRemoval(chat.id, action)}
             onSender={() => updateChat(chat.id, { sender: chat.participants[(chat.participants.indexOf(chat.sender) + 1) % chat.participants.length] })} jump={jump?.chatId === chat.id ? jump : null} />
         ) : <ImportPane dragging={dragging} onChoose={chooseFiles} busy={busy} ready={ready} hasChats={Boolean(chats.length)} />}
 
-        {chat && details && <ChatDetails key={`${chat.id}:${chat.revision || 0}`} chat={chat} view={details} onView={openDetails} onEdit={() => setModal("profile")} onProfilePhoto={() => setModal("profile-photo")} onPreview={id => setModal(`preview:${id}`)} onJump={id => {
-          setJump({ id, chatId: chat.id });
-          if (window.matchMedia("(max-width: 1120px)").matches) openDetails(null);
-        }} />}
+        {chat && details && <ChatDetails key={`details:${chat.id}:${chat.revision || 0}`} chat={chat} view={details} onView={openDetails} onEdit={() => setModal("profile")} onProfilePhoto={() => setModal("profile-photo")} onPreview={id => setModal(`preview:${id}`)} onJump={jumpToMessage} onCalendar={openCalendar}
+          pinnedMessages={pinnedMessages} onSetPins={(messages, value) => markMessages("pin", messages.map(message => messageMarkId(chat, message)), value)} />}
       </div>
 
       {dragging && chat && <div className="drop-overlay"><div><ArrowUpToLine size={24} /> Drop to import a chat</div></div>}
       {notice && <div className={`notice${notice.error ? " notice-error" : ""}`} role={notice.error ? "alert" : "status"}>
         <span>{notice.text}</span><IconButton label="Dismiss notification" onClick={() => setNotice(null)}><X size={17} /></IconButton>
       </div>}
-      {modal === "list" && <NewList lists={preferences.lists} onClose={() => setModal(null)} onCreate={createList} />}
+      {(modal === "list" || listChatTarget) && <ListEditor key={modal} lists={preferences.lists} onClose={() => setModal(null)} onSave={name => createList(name, listChatTarget?.id)} />}
+      {listAction?.[1] === "edit" && listEditorTarget && <ListEditor key={modal} list={listEditorTarget} lists={preferences.lists} onClose={() => setModal(null)} onSave={name => renameList(listEditorTarget.id, name)} />}
+      {listAction?.[1] === "remove" && listEditorTarget && <LibraryConfirmation title="Remove list?" action="Remove list" keyboardRemoval onClose={() => setModal(null)} onConfirm={() => removeList(listEditorTarget.id)}>
+        Remove <strong>{listEditorTarget.name}</strong>? Its chats stay in your library.
+      </LibraryConfirmation>}
+      {modal === "unstar-all" && <LibraryConfirmation title="Unstar all messages?" action="Unstar all" onClose={() => setModal(null)} onConfirm={() => { unstarMessages(); setModal(null); }}>
+        Remove stars from messages in every chat?
+      </LibraryConfirmation>}
+      {modal === "calendar" && chat && <ChatCalendar messages={chat.messages} initialDate={calendarStart} onClose={() => setModal(null)} onSelect={id => jumpToMessage(id, "start")} />}
       {modal === "profile" && chat && <EditProfile chat={chat} onClose={() => setModal(null)} onSave={profile => { updateChat(chat.id, profile); setModal(null); }} />}
       {modal === "settings" && <ViewerSettings theme={preferences.theme} onChange={theme => setPreferences(current => ({ ...current, theme }))} onClose={() => setModal(null)} />}
       {modal === "download" && downloadRequest && chat?.id === downloadRequest.chatId && chat.revision === downloadRequest.revision && (

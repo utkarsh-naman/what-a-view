@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowLeft, ArrowUpRight, ChevronRight, FileText, Image, Link2, Paperclip, Pencil, Pin, Search, Star, X } from "lucide-react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowDownToLine, ArrowLeft, ArrowUpRight, CalendarDays, ChevronRight, FileText, Image, Link2, Paperclip, Pencil, Pin, PinOff, Search, SquareCheck, Star, X } from "lucide-react";
 import { Attachment, extractLinks, formatDate, messageDisplayText } from "./ChatContent";
 import { Avatar, IconButton, SearchField, useObjectUrl } from "./Controls";
-import { messageMarkId } from "./messageActions";
+import { messageMarkId, messageSummary } from "./messageActions";
 
 const collections = [
   { id: "media", label: "Media", icon: Image },
@@ -30,29 +30,107 @@ function PanelEmpty({ icon: Icon, title, children }) {
   return <div className="panel-empty"><Icon size={23} /><strong>{title}</strong>{children && <p>{children}</p>}</div>;
 }
 
+function matchesMessage(message, term) {
+  return [message.author, messageDisplayText(message), message.attachmentName].some(value => value?.toLowerCase().includes(term));
+}
+
+function MessageResult({ chat, message, onClick, selected, pinned, summary = messageDisplayText(message) || message.attachmentName }) {
+  return <button type="button" className="search-result" onClick={onClick} aria-pressed={selected}>
+    <span><strong>{message.author || chat.name}</strong><small>{pinned && <Pin size={12} role="img" aria-label="Pinned" />}{formatDate(message, true)}</small></span>
+    <span>{summary}</span>
+  </button>;
+}
+
 function MessageResults({ chat, messages, onJump, countLabel }) {
   const [limit, setLimit] = useState(pageSize);
   return (
     <div className="search-results">
       {countLabel && <p className="result-count">{messages.length.toLocaleString()} {messages.length === 1 ? "match" : "matches"}</p>}
-      {messages.slice(0, limit).map(message => <button className="search-result" key={message.id} onClick={() => onJump(message.id)}>
-        <span><strong>{message.author || chat.name}</strong><small>{formatDate(message, true)}</small></span>
-        <span>{messageDisplayText(message) || message.attachmentName}</span>
-      </button>)}
+      {messages.slice(0, limit).map(message => <MessageResult key={message.id} chat={chat} message={message} onClick={() => onJump(message.id)} />)}
       {limit < messages.length && <button className="button secondary show-more" onClick={() => setLimit(limit + pageSize)}>Show more</button>}
     </div>
   );
 }
 
-function MarkedMessages({ chat, view, onJump }) {
-  const pinned = view === "pinned";
-  const marks = new Set(pinned ? chat.pinnedMessages : chat.starredMessages);
+function StarredMessages({ chat, onJump }) {
+  const marks = new Set(chat.starredMessages);
   const messages = chat.messages.filter(message => marks.has(messageMarkId(chat, message))).reverse();
   return <div className="contact-scroll">
     {messages.length ? <MessageResults chat={chat} messages={messages} onJump={onJump} /> : (
-      <PanelEmpty icon={pinned ? Pin : Star} title={`No ${view} messages`} />
+      <PanelEmpty icon={Star} title="No starred messages" />
     )}
   </div>;
+}
+
+function PinnedMessages({ chat, messages, onJump, onSetPins }) {
+  const [query, setQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const [limit, setLimit] = useState(pageSize);
+  const [selection, setSelection] = useState(null);
+  const selectAll = useRef(null);
+  const term = query.trim().toLowerCase();
+  const results = useMemo(() => {
+    const source = showAll ? [...chat.messages].reverse() : messages;
+    return term ? source.filter(message => matchesMessage(message, term)) : source;
+  }, [showAll, chat.messages, messages, term]);
+  const pinned = useMemo(() => new Set(messages.map(message => message.id)), [messages]);
+  const selecting = selection !== null;
+  const selected = selection?.size ? results.filter(message => selection.has(message.id)) : [];
+  const allSelected = selected.length > 0 && selected.length === results.length;
+  const partlySelected = selected.length > 0 && !allSelected;
+
+  useLayoutEffect(() => {
+    if (selectAll.current) selectAll.current.indeterminate = partlySelected;
+  }, [partlySelected, selecting]);
+
+  function resetResults() {
+    setLimit(pageSize);
+    if (selecting) setSelection(new Set());
+  }
+
+  function toggleSelection(id) {
+    setSelection(previous => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function setPins(value) {
+    onSetPins(selected, value);
+    setSelection(new Set());
+  }
+
+  return <>
+    <div className="details-search"><SearchField label={showAll ? "Find a message" : "Find a pinned message"} value={query} onChange={value => { setQuery(value); resetResults(); }}><Search size={16} /></SearchField></div>
+    <div className="collection-tabs pinned-scope" role="group" aria-label="Messages to show">
+      <button type="button" aria-pressed={!showAll} onClick={() => { if (showAll) { setShowAll(false); resetResults(); } }}>Pinned</button>
+      <button type="button" aria-pressed={showAll} onClick={() => { if (!showAll) { setShowAll(true); resetResults(); } }}>All messages</button>
+    </div>
+    <div className="pinned-selection-tools">
+      {selecting ? <div className="chat-selection-bar">
+        <IconButton label="Exit message selection" onClick={() => setSelection(null)}><X size={17} /></IconButton>
+        <span role="status">{selected.length.toLocaleString()} selected</span>
+        <label><input type="checkbox" className="selection-checkbox" ref={selectAll} checked={allSelected} disabled={!results.length}
+          onChange={event => setSelection(event.target.checked ? new Set(results.map(message => message.id)) : new Set())} />{allSelected ? "Deselect all" : "Select all"}</label>
+      </div> : <button type="button" className="button secondary compact" disabled={!results.length} onClick={() => setSelection(new Set())}><SquareCheck size={16} /> Select messages</button>}
+    </div>
+    <div className="contact-scroll">
+      {results.length ? <div className="search-results">
+        {results.slice(0, limit).map(message => <div className="pinned-result" key={message.id}>
+          {selecting && <input type="checkbox" className="selection-checkbox" aria-label={`Select message ${message.id + 1}`} checked={selection.has(message.id)} onChange={() => toggleSelection(message.id)} />}
+          <MessageResult chat={chat} message={message} summary={messageSummary(message)} pinned={showAll && pinned.has(message.id)}
+            selected={selection?.has(message.id)} onClick={() => selecting ? toggleSelection(message.id) : onJump(message.id)} />
+        </div>)}
+        {limit < results.length && <button type="button" className="button secondary show-more" onClick={() => setLimit(limit + pageSize)}>Show more</button>}
+      </div> : <PanelEmpty icon={term ? Search : Pin} title={term ? "No matches" : showAll ? "No messages" : "No pinned messages"} />}
+    </div>
+    {selecting && <div className="pinned-selection-actions" role="group" aria-label="Manage selected pins">
+      <button type="button" className="button secondary compact" disabled={!selected.some(message => !pinned.has(message.id))} onClick={() => setPins(true)}><Pin size={16} /> {allSelected ? "Pin all" : "Pin selected"}</button>
+      <button type="button" className="button secondary compact" disabled={!selected.some(message => pinned.has(message.id))} onClick={() => setPins(false)}><PinOff size={16} /> {allSelected ? "Unpin all" : "Unpin selected"}</button>
+    </div>}
+  </>;
 }
 
 function ContactInfo({ chat, collectionsData, onEdit, onProfilePhoto, onView }) {
@@ -86,16 +164,15 @@ function ContactInfo({ chat, collectionsData, onEdit, onProfilePhoto, onView }) 
   );
 }
 
-function SearchMessages({ chat, onJump }) {
+function SearchMessages({ chat, onJump, onCalendar }) {
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
-  const results = useMemo(() => term ? chat.messages.filter(message =>
-    [message.author, messageDisplayText(message), message.attachmentName].some(value => value?.toLowerCase().includes(term))
-  ).reverse() : [], [chat.messages, term]);
+  const results = useMemo(() => term ? chat.messages.filter(message => matchesMessage(message, term)).reverse() : [], [chat.messages, term]);
 
   return (
     <>
       <div className="details-search">
+        <IconButton label="Go to date" onClick={() => onCalendar()} disabled={!chat.messages.length}><CalendarDays size={20} /></IconButton>
         <SearchField label="Find a message" value={query} onChange={setQuery} autoFocus><Search size={16} /></SearchField>
       </div>
       <div className="contact-scroll" aria-live="polite">
@@ -136,7 +213,7 @@ function Collections({ chat, view, entries, onView, onPreview }) {
   );
 }
 
-export default function ChatDetails({ chat, view, onView, onEdit, onProfilePhoto, onPreview, onJump }) {
+export default function ChatDetails({ chat, view, onView, onEdit, onProfilePhoto, onPreview, onJump, onCalendar, pinnedMessages, onSetPins }) {
   const collectionsData = useCollections(chat.messages);
   const title = { info: "Contact info", search: "Search messages", starred: "Starred messages", pinned: "Pinned messages" }[view] || "Shared items";
   return (
@@ -147,8 +224,8 @@ export default function ChatDetails({ chat, view, onView, onEdit, onProfilePhoto
         <IconButton label="Close details" onClick={() => onView(null)}><X size={19} /></IconButton>
       </header>
       {view === "info" ? <ContactInfo chat={chat} collectionsData={collectionsData} onEdit={onEdit} onProfilePhoto={onProfilePhoto} onView={onView} /> : view === "search" ? (
-        <SearchMessages chat={chat} onJump={onJump} />
-      ) : view === "starred" || view === "pinned" ? <MarkedMessages key={view} chat={chat} view={view} onJump={onJump} /> : (
+        <SearchMessages chat={chat} onJump={onJump} onCalendar={onCalendar} />
+      ) : view === "pinned" ? <PinnedMessages chat={chat} messages={pinnedMessages} onJump={onJump} onSetPins={onSetPins} /> : view === "starred" ? <StarredMessages chat={chat} onJump={onJump} /> : (
         <Collections key={view} view={view} entries={collectionsData[view]} chat={chat} onView={onView} onPreview={onPreview} />
       )}
     </aside>

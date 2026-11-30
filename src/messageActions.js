@@ -1,6 +1,7 @@
 import { findMedia } from "./parser.js";
 
 const blankMessage = /^[\s\p{Default_Ignorable_Code_Point}]*$/u;
+const editedSuffix = /<This message was edited>[\s\p{Default_Ignorable_Code_Point}]*$/iu;
 export const voiceCallLabel = "Voice call";
 export const attachmentDragType = "application/x-whatszip-attachment";
 export const downloadTypes = [
@@ -12,14 +13,27 @@ export function isVoiceCall(message) {
 }
 
 export function messageDisplayText(message) {
-  return isVoiceCall(message) ? voiceCallLabel : message?.text;
+  if (isVoiceCall(message)) return voiceCallLabel;
+  const text = message?.text;
+  return editedSuffix.test(text ?? "") ? text.replace(editedSuffix, "").replace(/[\s\p{Default_Ignorable_Code_Point}]+$/u, "") : text;
+}
+
+export function isEditedMessage(message) {
+  return editedSuffix.test(message.text ?? "");
 }
 
 export function isAttachmentOnly(message) {
-  return message.attachmentType && (
-    !message.text || message.attachmentType === "media" || message.text === message.attachmentName ||
-    /^<attached:[^>]+>$/i.test(message.text) || /\(file attached\)$/i.test(message.text)
+  if (!message.attachmentType) return false;
+  const text = messageDisplayText(message);
+  return (
+    !text || message.attachmentType === "media" || text === message.attachmentName ||
+    /^<attached:[^>]+>$/i.test(text) || /\(file attached\)$/i.test(text)
   );
+}
+
+export function messageSummary(message) {
+  const text = isAttachmentOnly(message) ? "" : messageDisplayText(message);
+  return text || message.attachmentName || "Attachment";
 }
 
 export function attachmentFile(chat, message) {
