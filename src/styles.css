@@ -661,12 +661,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 .image-wrap img { display: block; max-width: 100%; max-height: 480px; object-fit: contain; }
 .video-thumbnail { cursor: pointer; }
+.visual-attachment > .image-wrap {
+  width: min(var(--thumbnail-width), calc(var(--visual-width) - 2 * (var(--attachment-padding) + 1px)), calc(480px * var(--thumbnail-ratio)));
+  aspect-ratio: var(--thumbnail-ratio);
+}
 .visual-attachment > .image-wrap > :is(img, video) {
   display: block;
-  width: auto;
-  height: auto;
-  max-width: calc(var(--visual-width) - 2 * (var(--attachment-padding) + 1px));
-  max-height: 480px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 .video-thumbnail .zoom-badge { inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; pointer-events: none; }
@@ -682,7 +684,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   color: white;
   background: #171c18d9;
 }
-.file-card, .audio-card, .media-missing, .media-loading {
+.file-card, .audio-card, .media-missing {
   display: flex;
   align-items: center;
   min-width: 0;

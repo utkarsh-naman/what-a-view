@@ -6,6 +6,9 @@ import { attachmentFile, dragAttachment, isAttachmentOnly, isEditedMessage, isVo
 export { attachmentFile, messageDisplayText } from "./messageActions";
 
 const webLink = /https?:\/\/[^\s<>"']+/gi;
+const thumbnailSizes = new WeakMap();
+const photoPlaceholder = { width: 300, height: 300 };
+const videoPlaceholder = { width: 320, height: 180 };
 
 export function extractLinks(text) {
   return Array.from(text.matchAll(webLink), match => {
@@ -42,6 +45,31 @@ export function MessageText({ text, children }) {
   return <div className="message-text">{parts}{children}</div>;
 }
 
+function VisualAttachment({ file, url, video, tile, onPreview, onDragStart }) {
+  const [measurement, setMeasurement] = useState(null);
+  const knownSize = measurement?.file === file ? measurement.size : thumbnailSizes.get(file);
+  const { width, height } = knownSize || (video ? videoPlaceholder : photoPlaceholder);
+  const variant = tile ? " media-tile" : video ? " video-thumbnail" : "";
+  const dimensions = tile ? undefined : { "--thumbnail-width": `${width}px`, "--thumbnail-ratio": width / height };
+
+  function rememberSize({ currentTarget: element }) {
+    const width = video ? element.videoWidth : element.naturalWidth;
+    const height = video ? element.videoHeight : element.naturalHeight;
+    if (!width || !height || (width === knownSize?.width && height === knownSize?.height)) return;
+    const size = { width, height };
+    thumbnailSizes.set(file, size);
+    if (!tile) setMeasurement({ file, size });
+  }
+
+  return (
+    <button type="button" className={`image-wrap${variant}`} style={dimensions} disabled={!url} onClick={onPreview} aria-label={`Preview ${file.name}`}>
+      {url && (video ? <video src={url} preload="metadata" muted playsInline draggable onDragStart={onDragStart} onLoadedMetadata={rememberSize} /> :
+        <img src={url} alt={file.name} loading="lazy" draggable onDragStart={onDragStart} onLoad={rememberSize} />)}
+      <span className="zoom-badge">{video ? <Play size={15} /> : <ZoomIn size={15} />}</span>
+    </button>
+  );
+}
+
 export function Attachment({ message, chat, onPreview, tile = false }) {
   const file = attachmentFile(chat, message);
   const url = useObjectUrl(file);
@@ -51,31 +79,24 @@ export function Attachment({ message, chat, onPreview, tile = false }) {
     return <div className="media-missing"><Paperclip size={16} /><span>{message.attachmentName || "Media omitted"}</span></div>;
   }
 
-  if (!url) return <div className="media-loading">Loading attachment…</div>;
   const drag = event => dragAttachment(event, file, url);
 
   if (type === "image" || type === "video") {
-    const variant = tile ? " media-tile" : type === "video" ? " video-thumbnail" : "";
-    return (
-      <button type="button" className={`image-wrap${variant}`} onClick={() => onPreview(message.id)} aria-label={`Preview ${file.name}`}>
-        {type === "image" ? <img src={url} alt={file.name} loading="lazy" draggable onDragStart={drag} /> : <video src={url} preload="metadata" muted playsInline draggable onDragStart={drag} />}
-        <span className="zoom-badge">{type === "image" ? <ZoomIn size={15} /> : <Play size={15} />}</span>
-      </button>
-    );
+    return <VisualAttachment file={file} url={url} video={type === "video"} tile={tile} onPreview={() => onPreview(message.id)} onDragStart={drag} />;
   }
 
   if (type === "audio") {
     return (
-      <div className="audio-card" draggable onDragStart={drag}>
+      <div className="audio-card" draggable={Boolean(url)} onDragStart={drag}>
         <AudioLines size={19} />
         <span><strong>{file.name}</strong><small>{formatBytes(file.size)}</small></span>
-        <audio controls preload="none" src={url} aria-label={file.name} />
+        <audio controls preload="none" src={url || undefined} aria-label={file.name} />
       </div>
     );
   }
 
   return (
-    <a className="file-card" href={url} download={file.name}>
+    <a className="file-card" href={url || undefined} download={file.name}>
       <FileText size={20} />
       <span><strong>{file.name}</strong><small>{formatBytes(file.size)}</small></span>
       <Download size={16} />

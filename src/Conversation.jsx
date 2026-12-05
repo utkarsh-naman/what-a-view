@@ -19,6 +19,7 @@ function ListEdge() {
 }
 
 const listComponents = { Header: ListEdge, Footer: ListEdge };
+const renderAhead = { top: 650, bottom: 350 };
 const dayKey = (message) => message?.timestamp?.toDateString() || message?.date;
 
 export default function Conversation({ chat, pinnedMessages, details, onDetails, onClose, onPreview, onSender, onZip, onRemove, onMark, onDownload, onFeedback, onCalendar, onJump, busy, jump }) {
@@ -131,6 +132,8 @@ export default function Conversation({ chat, pinnedMessages, details, onDetails,
           className="message-list"
           data={messages}
           components={listComponents}
+          defaultItemHeight={38}
+          increaseViewportBy={renderAhead}
           computeItemKey={(_, message) => message.id}
           initialTopMostItemIndex={jump ? { index: jump.id, align: jump.align || "center" } : { index: messages.length - 1, align: "end" }}
           alignToBottom
