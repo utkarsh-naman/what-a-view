@@ -32,6 +32,10 @@ npm run build
 npm run preview
 ```
 
+### Deploy WhatsZip
+
+Cloudflare runs `npm run build` and `npx wrangler deploy` from `main`. The shared Worker serves the search metadata, import guide, `robots.txt`, and sitemap at `whatszip.utnam.in`. Manage the Worker’s custom domains in the Cloudflare dashboard.
+
 ## Notes
 
 WhatsApp exports vary by locale and app version. The parser defaults ambiguous numeric dates to day/month/year and supports common Android/iOS timestamp layouts.

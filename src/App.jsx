@@ -11,6 +11,7 @@ import DonationPage from "./DonationPage";
 import EditProfile from "./EditProfile";
 import ImportPane from "./ImportPane";
 import { clearChatExport, importChat, readLibrary, removeChatPreferences, saveChat, saveChatRemoval, savePreferences, updateChatExport } from "./library";
+import { guidePath, hostname } from "../site/in/content.js";
 import { attachmentDragType, messageMarkId } from "./messageActions";
 import { DownloadMessages } from "./MessageTools";
 import MediaLibrary from "./MediaLibrary";
@@ -676,6 +677,9 @@ function App() {
     }}>
       <header className="topbar">
         <BrandButton onClick={() => donating ? returnTo({ ...route, page: null }) : openChat(null)} />
+        {window.location.hostname === hostname && (
+          <a className="import-guide-link" href={guidePath}>Import guide</a>
+        )}
         {!donating && <div className="mobile-header-actions">
           <DonateCoin onClick={openDonation} />
           <ImportChatButton onClick={chooseFiles} disabled={!ready || busy} busy={busy && !removal} />

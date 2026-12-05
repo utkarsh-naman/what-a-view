@@ -1,5 +1,6 @@
 import React from "react";
 import { Import, LockKeyhole } from "lucide-react";
+import { description, hostname } from "../site/in/content.js";
 
 export default function ImportPane({ dragging, onChoose, busy, ready, hasChats }) {
   return (
@@ -8,7 +9,9 @@ export default function ImportPane({ dragging, onChoose, busy, ready, hasChats }
         <div className="import-drop">
           <Import className="import-icon" size={27} strokeWidth={1.75} />
           <h2>{hasChats ? "Open a chat" : "Import a chat"}</h2>
-          <p id="import-formats">{hasChats ? "Select a chat or drop another .zip or .txt export here." : "Drop a WhatsApp .zip or .txt export here."}</p>
+          <p id="import-formats">{hasChats ? "Select a chat or drop another .zip or .txt export here." : (
+            window.location.hostname === hostname ? description : "Drop a WhatsApp .zip or .txt export here."
+          )}</p>
           <button className="button primary" onClick={onChoose} disabled={!ready || busy} aria-describedby="import-formats">
             {busy ? "Importing…" : "Choose files"}
           </button>
