@@ -1011,6 +1011,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   .conversation-status { padding: 0 10px; }
   .message-row { padding-inline: 10px; }
   .bubble { max-width: 88%; }
+  .bubble.visual-attachment { --visual-width: 70cqi; }
   .chat-details { inset: 0; width: auto; border: 0; }
   .details-header { flex-basis: 56px; }
   .drop-overlay { top: 10px; }
