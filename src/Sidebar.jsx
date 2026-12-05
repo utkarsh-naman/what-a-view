@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Archive, ArchiveRestore, Check, ChevronRight, Eraser, Folder, Import, MoreVertical, Pencil, Pin, PinOff, Plus, Search, SquareCheck, Star, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, ChevronRight, Eraser, Folder, Import, MoreVertical, Pencil, Pin, PinOff, Plus, Search, Settings, SquareCheck, Star, Trash2, X } from "lucide-react";
 import { formatDate, messageDisplayText } from "./ChatContent";
 import { Avatar, ChatRemovalActions, IconButton, positionSidebarMenu, SearchField, useObjectUrl } from "./Controls";
 import { changeSelection } from "./messageActions";
 import StarredSidebar from "./StarredSidebar";
+import { DonateCoin, ImportChatButton, LibraryMenuButton } from "./AppNavigation";
 
 const emptySelection = { ids: new Set(), anchor: null, cursor: null };
 
@@ -111,7 +112,7 @@ function ChatActions({ menu, chat, lists, busy, onClose, onPin, onArchive, onMem
   );
 }
 
-export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder, query, setQuery, focusSearch, onSearchFocused, lists, ready, busy, activeId, onOpen, onImport, onNewList, onListAction, menu, setMenu, closeMenu, onPin, onArchive, onMembership, onRemove, selection, setSelection, onArchiveSelection, onRemoveSelection, showStarred, onShowStarred, onCloseStarred, onOpenStarredMessage, onUnstar, onRequestUnstarAll }) {
+export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder, query, setQuery, focusSearch, onSearchFocused, lists, ready, busy, activeId, onOpen, onImport, onDonate, onSettings, onNewList, onListAction, menu, setMenu, closeMenu, onPin, onArchive, onMembership, onRemove, selection, setSelection, onArchiveSelection, onRemoveSelection, showStarred, onShowStarred, onCloseStarred, onOpenStarredMessage, onUnstar, onRequestUnstarAll }) {
   const panel = useRef(null);
   const options = useRef(null);
   const listOptions = useRef(null);
@@ -182,13 +183,17 @@ export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder,
     buttons[(index + direction + buttons.length) % buttons.length].focus();
   }
 
-  if (showStarred) return <StarredSidebar chats={chats} focusSearch={focusSearch} onSearchFocused={onSearchFocused} onClose={onCloseStarred} onOpenMessage={onOpenStarredMessage} onUnstar={onUnstar} onRequestUnstarAll={onRequestUnstarAll} />;
+  if (showStarred) return <StarredSidebar chats={chats} focusSearch={focusSearch} onSearchFocused={onSearchFocused} onClose={onCloseStarred} onOpenMessage={onOpenStarredMessage} onUnstar={onUnstar} onRequestUnstarAll={onRequestUnstarAll}
+    ready={ready} busy={busy} onImport={onImport} onDonate={onDonate} onSettings={onSettings} />;
 
   return (
     <aside className="sidebar" id="chat-library" aria-label="Chat library" ref={panel} tabIndex={-1} onKeyDown={handleSelectionKey}>
       <div className="sidebar-tools">
-        <div className="sidebar-title"><h1>Chats</h1>
-          <IconButton label={selecting ? "Selected chat actions" : "Chats menu"} popovertarget="sidebar-options" onClick={event => positionSidebarMenu(options.current, event.currentTarget)}><MoreVertical size={20} /></IconButton>
+        <div className="sidebar-title library-title"><h1>{folder === "archive" ? "Archived" : "Chats"}</h1>
+          <div className="sidebar-header-actions"><DonateCoin onClick={onDonate} />
+            <LibraryMenuButton label={selecting ? "Selected chat actions" : "Chats menu"} />
+            <ImportChatButton onClick={onImport} disabled={!ready || busy} busy={busy} />
+          </div>
         </div>
         {selecting ? <div className="chat-selection-bar">
           <IconButton label="Exit chat selection" onClick={() => setSelection(null)}><X size={19} /></IconButton>
@@ -249,6 +254,7 @@ export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder,
           <button onClick={() => chooseOption(onShowStarred)}><Star size={16} /> Starred messages</button>
           <button disabled={!visibleIds.length} onClick={() => chooseOption(startSelecting)}><SquareCheck size={16} /> Select chats</button>
         </>}
+        <button className="mobile-settings-option" onClick={() => chooseOption(onSettings)}><Settings size={16} /> Settings</button>
       </div>
       {!selecting && <div id="custom-list-options" className="chat-actions sidebar-options" ref={listOptions} popover="auto" role="group" aria-label="List options" onKeyDown={moveListAction}>
         <button onClick={() => { listOptions.current.hidePopover(); onListAction(chosenList, "edit"); }}><Pencil size={16} /> Edit list</button>

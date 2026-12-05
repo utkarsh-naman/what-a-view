@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="7 4 50 50" role="img" aria-labelledby="title">
+  <title id="title">Green add icon</title>
+  <defs>
+    <linearGradient id="green" x1="0" y1="4" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="52%" stop-color="#37c672"/>
+      <stop offset="82%" stop-color="#36c370"/>
+      <stop offset="100%" stop-color="#34bc6c"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="29" r="25" fill="url(#green)"/>
+  <path fill="#0a0a0a" fill-rule="evenodd" d="
+    M19.3 19H40.8C42.9 19 44.5 20.7 44.5 22.8V35.4C44.5 37.4 42.9 39 40.9 39
+    H24.4C22.4 39 20.8 37.4 20.8 35.4V25.2C20.8 24.3 20.5 23.6 20 23
+    L18.4 21C17.7 20.1 18.3 19 19.3 19Z
+    M32.4 24C33 24 33.5 24.5 33.5 25.1V27.8H36.2C36.9 27.8 37.4 28.3 37.4 29
+    S36.9 30.2 36.2 30.2H33.5V32.9C33.5 33.5 33 34 32.4 34S31.3 33.5 31.3 32.9
+    V30.2H28.6C27.9 30.2 27.4 29.7 27.4 29S27.9 27.8 28.6 27.8H31.3V25.1
+    C31.3 24.5 31.8 24 32.4 24Z"/>
+</svg>

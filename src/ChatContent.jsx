@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Dialog, IconButton, useObjectUrl } from "./Controls";
-import { AudioLines, Download, FileText, Paperclip, Phone, Pin, Play, Star, X, ZoomIn } from "lucide-react";
-import { attachmentFile, dragAttachment, isAttachmentOnly, isEditedMessage, isVoiceCall, messageDisplayText, voiceCallLabel } from "./messageActions";
+import { AudioLines, Download, FileText, Paperclip, PhoneIncoming, PhoneOutgoing, Pin, Play, Star, X, ZoomIn } from "lucide-react";
+import { attachmentFile, dragAttachment, isAttachmentOnly, isEditedMessage, isVoiceCall, messageDisplayText, messageMarkId, voiceCallLabel } from "./messageActions";
 
 export { attachmentFile, messageDisplayText } from "./messageActions";
 
@@ -29,7 +29,7 @@ export function formatDate(message, abbreviated = false) {
   }) || message.date;
 }
 
-export function MessageText({ text }) {
+export function MessageText({ text, children }) {
   const links = extractLinks(text);
   const parts = [];
   let offset = 0;
@@ -39,7 +39,7 @@ export function MessageText({ text }) {
     offset = index + url.length;
   }
   parts.push(text.slice(offset));
-  return <div className="message-text">{parts}</div>;
+  return <div className="message-text">{parts}{children}</div>;
 }
 
 export function Attachment({ message, chat, onPreview, tile = false }) {
@@ -54,16 +54,15 @@ export function Attachment({ message, chat, onPreview, tile = false }) {
   if (!url) return <div className="media-loading">Loading attachment…</div>;
   const drag = event => dragAttachment(event, file, url);
 
-  if (type === "image" || (type === "video" && tile)) {
+  if (type === "image" || type === "video") {
+    const variant = tile ? " media-tile" : type === "video" ? " video-thumbnail" : "";
     return (
-      <button className={`image-wrap${tile ? " media-tile" : ""}`} onClick={() => onPreview(message.id)} aria-label={`Preview ${file.name}`}>
-        {type === "image" ? <img src={url} alt={file.name} loading="lazy" draggable onDragStart={drag} /> : <video src={url} preload="metadata" muted draggable onDragStart={drag} />}
+      <button type="button" className={`image-wrap${variant}`} onClick={() => onPreview(message.id)} aria-label={`Preview ${file.name}`}>
+        {type === "image" ? <img src={url} alt={file.name} loading="lazy" draggable onDragStart={drag} /> : <video src={url} preload="metadata" muted playsInline draggable onDragStart={drag} />}
         <span className="zoom-badge">{type === "image" ? <ZoomIn size={15} /> : <Play size={15} />}</span>
       </button>
     );
   }
-
-  if (type === "video") return <video className="chat-video" controls preload="metadata" src={url} draggable onDragStart={drag} />;
 
   if (type === "audio") {
     return (
@@ -93,23 +92,38 @@ export function MessageBubble({ message, own, isTarget, chat, onPreview, actions
     {message.text}{(starred || pinned) && <div className="message-meta">{marks}</div>}{actions}
   </div>;
   const voiceCall = isVoiceCall(message);
+  const visualAttachment = message.attachmentType === "image" || message.attachmentType === "video";
+  const CallIcon = own ? PhoneOutgoing : PhoneIncoming;
+  const hasAttachment = Boolean(message.attachmentType);
+  const metadata = <span className={`message-meta${!hasAttachment && !voiceCall ? " inline-meta" : ""}`}>
+    {marks}{isEditedMessage(message) && <span>Edited</span>}<time>{message.time}</time>
+  </span>;
 
   return (
     <div className={`message-row${own ? " own" : ""}`}>
-      <article className={`bubble${isTarget ? " target" : ""}`}>
-        {!own && message.author && <div className="author">{message.author}</div>}
-        {message.attachmentType && <Attachment message={message} chat={chat} onPreview={onPreview} />}
+      <article className={`bubble${hasAttachment ? " attachment-bubble" : ""}${visualAttachment ? " visual-attachment" : ""}${voiceCall ? " call-bubble" : ""}${isTarget ? " target" : ""}`}>
+        {!own && chat.participants.length > 2 && /[^\s\p{Default_Ignorable_Code_Point}]/u.test(message.author || "") && <div className="author">{message.author}</div>}
+        {hasAttachment && <Attachment message={message} chat={chat} onPreview={onPreview} />}
         {voiceCall ? (
-          <div className="voice-call"><span className="voice-call-icon"><Phone size={16} aria-hidden="true" /></span><strong>{voiceCallLabel}</strong></div>
-        ) : !isAttachmentOnly(message) && <MessageText text={messageDisplayText(message)} />}
-        <div className="message-meta">{marks}{isEditedMessage(message) && <span>Edited</span>}<time>{message.time}</time></div>
+          <div className="voice-call"><span className="voice-call-icon"><CallIcon size={15} aria-hidden="true" /></span><strong>{voiceCallLabel}</strong></div>
+        ) : !isAttachmentOnly(message) && <MessageText text={messageDisplayText(message) || ""}>{!hasAttachment && metadata}</MessageText>}
+        {(hasAttachment || voiceCall) && metadata}
         {actions}
       </article>
     </div>
   );
 }
 
-export function Preview({ preview, label = preview.file.name, onClose, onNavigateMedia }) {
+export function MessagePreview({ chat, message, onMark, onClose, onNavigateMedia }) {
+  const file = attachmentFile(chat, message);
+  if (!file) return null;
+  const key = messageMarkId(chat, message);
+  return <Preview preview={{ file, type: message.attachmentType }} onClose={onClose} onNavigateMedia={onNavigateMedia}
+    starred={chat.starredMessages?.includes(key) ?? false} pinned={chat.pinnedMessages?.includes(key) ?? false}
+    onMark={kind => onMark(chat.id, kind, [key])} />;
+}
+
+export function Preview({ preview, label = preview.file.name, onClose, onNavigateMedia, onMark, starred, pinned }) {
   const url = useObjectUrl(preview.file);
   const [failedUrl, setFailedUrl] = useState(null);
   const swipeStart = useRef(null);
@@ -163,6 +177,10 @@ export function Preview({ preview, label = preview.file.name, onClose, onNavigat
       <div className="preview-toolbar">
         <strong title={label}>{label}</strong>
         {url && <a className="icon-button" href={url} download={preview.file.name} aria-label="Download attachment" title="Download attachment"><Download size={18} /></a>}
+        {onMark && <>
+          <IconButton label="Star message" title={starred ? "Unstar message" : "Star message"} aria-pressed={starred} onClick={() => onMark("star")}><Star size={18} fill={starred ? "currentColor" : "none"} /></IconButton>
+          <IconButton label="Pin message" title={pinned ? "Unpin message" : "Pin message"} aria-pressed={pinned} onClick={() => onMark("pin")}><Pin size={18} fill={pinned ? "currentColor" : "none"} /></IconButton>
+        </>}
         <IconButton label="Close preview" onClick={onClose}><X size={20} /></IconButton>
       </div>
       <div className={`preview-media${onNavigateMedia ? " swipeable-preview" : ""}`} onTouchStart={startSwipe} onTouchEnd={finishSwipe} onTouchCancel={() => { swipeStart.current = null; }}>

@@ -1,16 +1,19 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpToLine, FolderPlus, Import, Moon, Settings, Sun, X } from "lucide-react";
+import { ArrowUpToLine, FolderPlus, Moon, Sun, X } from "lucide-react";
+import { DesktopRail, DonateCoin, ImportChatButton, LibraryMenuButton, MobileNav } from "./AppNavigation";
 import BrandButton from "./BrandButton";
 import ChatCalendar from "./ChatCalendar";
 import ChatDetails from "./ChatDetails";
-import { attachmentFile, Preview } from "./ChatContent";
+import { attachmentFile, MessagePreview, Preview } from "./ChatContent";
 import { Dialog, IconButton } from "./Controls";
 import Conversation from "./Conversation";
+import DonationPage from "./DonationPage";
 import EditProfile from "./EditProfile";
 import ImportPane from "./ImportPane";
 import { clearChatExport, importChat, readLibrary, removeChatPreferences, saveChat, saveChatRemoval, savePreferences, updateChatExport } from "./library";
 import { attachmentDragType, messageMarkId } from "./messageActions";
 import { DownloadMessages } from "./MessageTools";
+import MediaLibrary from "./MediaLibrary";
 import { libraryRoute, useViewerNavigation } from "./navigation";
 import { Sidebar } from "./Sidebar";
 
@@ -118,7 +121,9 @@ function App() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const { route, go, returnTo, getCurrentRoute } = useViewerNavigation();
-  const { chatId: activeId, details, dialog: modal } = route;
+  const { chatId: activeId, details, dialog: modal, page } = route;
+  const donating = page === "donate";
+  const starredSidebar = route.sidebar === "starred";
   const [folder, setFolder] = useState("all");
   const [query, setQuery] = useState("");
   const [sidebarSearchPending, setSidebarSearchPending] = useState(false);
@@ -212,7 +217,10 @@ function App() {
   const removalChats = removal ? chats.filter(entry => removalIds.has(entry.id)) : [];
   const deleting = removal?.[1] === "delete";
   const previewMessage = modal?.startsWith("preview:") ? chat?.messages[Number(modal.slice(8))] : null;
-  const previewFile = previewMessage ? attachmentFile(chat, previewMessage) : null;
+  const libraryPreview = /^library-media:(.+):(\d+)$/.exec(modal || "");
+  const showingMediaLibrary = modal === "library-media" || Boolean(libraryPreview);
+  const libraryPage = folder === "archive" && !starredSidebar ? "archive" : "chats";
+  const activeRailItem = showingMediaLibrary ? "media" : modal === "settings" ? "settings" : donating ? "donate" : libraryPage;
   const archivedCount = chats.filter(entry => entry.archived).length;
   const term = query.trim().toLowerCase();
   const visibleChats = chats.filter(entry => {
@@ -273,6 +281,22 @@ function App() {
     else returnTo({ ...route, dialog: null });
   }
 
+  function openDonation() {
+    closeMenu();
+    go({ ...route, page: "donate" });
+  }
+
+  function openLibraryFolder(id) {
+    selectFolder(id);
+    if (donating || starredSidebar) returnTo({ ...route, page: null, sidebar: null });
+  }
+
+  function openLibraryMessage(chatId, id) {
+    closeMenu();
+    go({ ...libraryRoute, chatId, sidebar: route.sidebar }, true);
+    setJump({ chatId, id });
+  }
+
   function focusSidebarSearch() {
     const sidebarHidden = chat && window.matchMedia("(max-width: 760px)").matches;
     const input = workspace.current.querySelector(".sidebar .search-field input");
@@ -301,14 +325,20 @@ function App() {
       } else if (key === "n") {
         chooseFiles();
       } else if (key === "s") {
-        if (event.shiftKey || !chat) focusSidebarSearch();
+        if (donating) {
+          setSidebarSearchPending(true);
+          setChatSelection(null);
+          returnTo({ ...libraryRoute, sidebar: route.sidebar });
+        } else if (event.shiftKey || !chat) focusSidebarSearch();
         else if (details === "search") workspace.current.querySelector(".details-search input")?.focus();
         else openDetails("search");
       } else if (visibleChats.length) {
         const index = visibleChats.findIndex(entry => entry.id === activeId);
         const offset = event.shiftKey ? -1 : 1;
         const next = index === -1 ? (event.shiftKey ? visibleChats.length - 1 : 0) : (index + offset + visibleChats.length) % visibleChats.length;
-        openChat(visibleChats[next].id);
+        const nextChat = visibleChats[next].id;
+        if (donating && nextChat === activeId) returnTo({ ...route, page: null });
+        else openChat(nextChat);
       }
     }
     window.addEventListener("keydown", handleShortcut);
@@ -351,9 +381,9 @@ function App() {
     });
   }
 
-  function markMessages(kind, keys, value) {
+  function markMessages(chatId, kind, keys, value) {
     const field = kind === "star" ? "starredMessages" : "pinnedMessages";
-    updateChat(chat.id, previous => {
+    updateChat(chatId, previous => {
       const marked = new Set(previous[field]);
       const remove = value === undefined ? keys.every(key => marked.has(key)) : !value;
       for (const key of keys) {
@@ -614,7 +644,7 @@ function App() {
   }
 
   return (
-    <div className={`app-shell${chat ? " has-open-chat" : ""}`} onDragStart={event => {
+    <div className={`app-shell${chat && !donating ? " has-open-chat" : ""}`} onDragStart={event => {
       if (!event.dataTransfer.types.includes(attachmentDragType)) event.preventDefault();
     }} onDragEnter={e => {
       if (e.dataTransfer.types.includes(attachmentDragType)) return;
@@ -645,12 +675,13 @@ function App() {
       loadFiles(Array.from(e.dataTransfer.files));
     }}>
       <header className="topbar">
-        <BrandButton onClick={() => openChat(null)} />
-        <button className="button secondary header-import" onClick={chooseFiles} disabled={!ready || busy} aria-keyshortcuts="Control+Alt+N">
-          <Import size={17} />
-          <span>{busy && !removal ? "Importing…" : "Import chat"}</span>
-        </button>
-        <IconButton label="Settings" onClick={() => setModal("settings")}><Settings size={19} /></IconButton>
+        <BrandButton onClick={() => donating ? returnTo({ ...route, page: null }) : openChat(null)} />
+        {!donating && <div className="mobile-header-actions">
+          <DonateCoin onClick={openDonation} />
+          <ImportChatButton onClick={chooseFiles} disabled={!ready || busy} busy={busy && !removal} />
+          <LibraryMenuButton target={starredSidebar ? "starred-options" : "sidebar-options"}
+            label={starredSidebar ? "Starred message actions" : chatSelection ? "Selected chat actions" : "Chats menu"} />
+        </div>}
         <input type="file" ref={picker} accept=".zip,.txt,application/zip,text/plain" multiple hidden onChange={e => {
           loadFiles(Array.from(e.target.files));
           e.target.value = "";
@@ -661,15 +692,19 @@ function App() {
         e.target.value = "";
       }} />
 
-      <div className={`workspace${chat ? " has-chat" : ""}${chat && details ? " has-details" : ""}${resizing ? " is-resizing" : ""}`} ref={workspace}
+      <DesktopRail active={activeRailItem} onChats={() => openLibraryFolder("all")}
+        onArchive={() => openLibraryFolder("archive")} onMedia={() => setModal("library-media")} onDonate={openDonation} onSettings={() => setModal("settings")} />
+      {donating && <DonationPage />}
+      <div hidden={donating} className={`workspace${chat ? " has-chat" : ""}${chat && details ? " has-details" : ""}${resizing ? " is-resizing" : ""}`} ref={workspace}
         style={{ "--sidebar-width": `${preferences.sidebarWidth}px` }}>
         <Sidebar chats={chats} visibleChats={visibleChats} archivedCount={archivedCount} folder={folder} setFolder={selectFolder} query={query} setQuery={value => { setQuery(value); closeMenu(); }}
-          focusSearch={sidebarSearchPending && (!chat || !window.matchMedia("(max-width: 760px)").matches)} onSearchFocused={completeSidebarSearch}
+          focusSearch={!donating && sidebarSearchPending && (!chat || !window.matchMedia("(max-width: 760px)").matches)} onSearchFocused={completeSidebarSearch}
           lists={preferences.lists} ready={ready} busy={busy} activeId={activeId} onOpen={openChat} onImport={chooseFiles} onNewList={id => setModal(id ? `list:add:${id}` : "list")}
+          onDonate={openDonation} onSettings={() => setModal("settings")}
           onListAction={(id, action) => setModal(`list:${action}:${id}`)} menu={menu} setMenu={setMenu}
           closeMenu={closeMenu} onPin={pinChat} onArchive={archiveChat} onMembership={toggleMembership} onRemove={requestChatRemoval}
           selection={chatSelection} setSelection={setChatSelection} onArchiveSelection={archiveSelectedChats} onRemoveSelection={requestBulkRemoval}
-          showStarred={route.sidebar === "starred"} onShowStarred={showStarred} onCloseStarred={() => returnTo({ ...route, sidebar: null })} onOpenStarredMessage={openStarredMessage}
+          showStarred={starredSidebar} onShowStarred={showStarred} onCloseStarred={() => returnTo({ ...route, sidebar: null })} onOpenStarredMessage={openStarredMessage}
           onUnstar={unstarMessages} onRequestUnstarAll={() => setModal("unstar-all")} />
         <div className="sidebar-divider" />
         <div className="sidebar-resizer" role="separator" tabIndex={0} aria-label="Resize chat sidebar" aria-orientation="vertical"
@@ -699,15 +734,17 @@ function App() {
 
         {chat ? (
           <Conversation key={`conversation:${chat.id}:${chat.revision || 0}`} chat={chat} pinnedMessages={pinnedMessages} details={details} onDetails={openDetails} onClose={() => openChat(null)} onPreview={id => setModal(`preview:${id}`)} onZip={chooseZip} busy={busy}
-            onMark={markMessages} onDownload={requestDownload} onFeedback={(text, error = false) => setNotice({ text, error })} onCalendar={openCalendar}
+            onMark={(kind, keys) => markMessages(chat.id, kind, keys)} onDownload={requestDownload} onFeedback={(text, error = false) => setNotice({ text, error })} onCalendar={openCalendar}
             onJump={jumpToMessage}
             onRemove={action => requestChatRemoval(chat.id, action)}
             onSender={() => updateChat(chat.id, { sender: chat.participants[(chat.participants.indexOf(chat.sender) + 1) % chat.participants.length] })} jump={jump?.chatId === chat.id ? jump : null} />
         ) : <ImportPane dragging={dragging} onChoose={chooseFiles} busy={busy} ready={ready} hasChats={Boolean(chats.length)} />}
 
         {chat && details && <ChatDetails key={`details:${chat.id}:${chat.revision || 0}`} chat={chat} view={details} onView={openDetails} onEdit={() => setModal("profile")} onProfilePhoto={() => setModal("profile-photo")} onPreview={id => setModal(`preview:${id}`)} onJump={jumpToMessage} onCalendar={openCalendar}
-          pinnedMessages={pinnedMessages} onSetPins={(messages, value) => markMessages("pin", messages.map(message => messageMarkId(chat, message)), value)} />}
+          pinnedMessages={pinnedMessages} onSetPins={(messages, value) => markMessages(chat.id, "pin", messages.map(message => messageMarkId(chat, message)), value)} />}
       </div>
+
+      <MobileNav donating={donating} onChats={() => donating && returnTo({ ...route, page: null })} onDonate={openDonation} />
 
       {dragging && chat && <div className="drop-overlay"><div><ArrowUpToLine size={24} /> Drop to import a chat</div></div>}
       {notice && <div className={`notice${notice.error ? " notice-error" : ""}`} role={notice.error ? "alert" : "status"}>
@@ -724,6 +761,9 @@ function App() {
       {modal === "calendar" && chat && <ChatCalendar messages={chat.messages} initialDate={calendarStart} onClose={() => setModal(null)} onSelect={id => jumpToMessage(id, "start")} />}
       {modal === "profile" && chat && <EditProfile chat={chat} onClose={() => setModal(null)} onSave={profile => { updateChat(chat.id, profile); setModal(null); }} />}
       {modal === "settings" && <ViewerSettings theme={preferences.theme} onChange={theme => setPreferences(current => ({ ...current, theme }))} onClose={() => setModal(null)} />}
+      {showingMediaLibrary && <MediaLibrary chats={chats} previewChatId={libraryPreview?.[1]} previewId={Number(libraryPreview?.[2])} onMark={markMessages}
+        onClose={() => setModal(null)} onJump={openLibraryMessage} onPreview={(chatId, id) => go({ ...route, dialog: `library-media:${chatId}:${id}` }, Boolean(libraryPreview))}
+        onClosePreview={() => returnTo({ ...route, dialog: "library-media" })} />}
       {modal === "download" && downloadRequest && chat?.id === downloadRequest.chatId && chat.revision === downloadRequest.revision && (
         <DownloadMessages chat={chat} messages={downloadRequest.messages} onClose={() => setModal(null)} onDone={() => {
           if (getCurrentRoute().dialog === "download") setModal(null);
@@ -742,7 +782,7 @@ function App() {
           </div>
         </div>
       </Dialog>}
-      {previewFile && <Preview preview={{ file: previewFile, type: previewMessage.attachmentType }} onClose={() => setModal(null)}
+      {previewMessage && <MessagePreview chat={chat} message={previewMessage} onMark={markMessages} onClose={() => setModal(null)}
         onNavigateMedia={navigatePreviewMedia} />}
       {modal === "profile-photo" && chat?.photo && <Preview preview={{ file: chat.photo, type: "image" }} label={`Profile picture for ${chat.name}`} onClose={() => setModal(null)} />}
     </div>

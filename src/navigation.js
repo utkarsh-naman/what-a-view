@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export const libraryRoute = { chatId: null, details: null, dialog: null, sidebar: null };
+export const libraryRoute = { chatId: null, details: null, dialog: null, sidebar: null, page: null };
 const initialEntry = { route: libraryRoute, parents: [] };
 
 function sameRoute(a, b) {

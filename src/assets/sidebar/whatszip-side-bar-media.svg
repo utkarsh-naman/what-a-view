@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="47" height="53" viewBox="0 0 47 53" role="img" aria-labelledby="title">
+  <title id="title">Overlapping photo frames</title>
+  <g fill="none" stroke="#a5a5a5" stroke-width="2.5">
+    <path d="M11.75 22V38c0 .69.56 1.25 1.25 1.25h15.75" stroke-linecap="round"/>
+    <rect x="16.75" y="16.75" width="17.5" height="17.5" rx="1.25"/>
+  </g>
+  <path fill="#a5a5a5" d="M20.1 29.65l2.36-2.87q.35-.43.7 0l1.67 2.02 2.27-3q.35-.46.7 0l2.89 3.85q.45.85-.44.85h-9.7q-.9 0-.45-.85Z"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="27" height="20" viewBox="20 19 27 20" role="img" aria-labelledby="title">
+  <title id="title">White card icon</title>
+  <path fill="#fafafa" fill-rule="evenodd" d="
+    M21.5 19H43C44.9 19 46.5 20.6 46.5 22.5V35.5C46.5 37.4 44.9 39 43 39H26.2
+    C24.3 39 22.75 37.4 22.75 35.5V25.7C22.75 24.9 22.5 24.2 22.1 23.6L20.4 21.1
+    C19.8 20.2 20.4 19 21.5 19Z
+    M29 25.3H40C41.6 25.3 41.6 27.7 40 27.7H29C27.4 27.7 27.4 25.3 29 25.3Z
+    M29 30.3H36.5C38.1 30.3 38.1 32.7 36.5 32.7H29C27.4 32.7 27.4 30.3 29 30.3Z"/>
+</svg>

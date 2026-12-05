@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, MoreVertical, Paperclip, Search, SquareCheck, Star, StarOff, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Paperclip, Search, Settings, SquareCheck, Star, StarOff, X } from "lucide-react";
 import { formatDate } from "./ChatContent";
-import { IconButton, positionSidebarMenu, SearchField, useObjectUrl } from "./Controls";
+import { IconButton, SearchField, useObjectUrl } from "./Controls";
+import { DonateCoin, ImportChatButton, LibraryMenuButton } from "./AppNavigation";
 import { attachmentFile, changeSelection, isAttachmentOnly, messageDisplayText, messageMarkId } from "./messageActions";
 
 const pageSize = 40;
@@ -23,7 +24,7 @@ function StarredRow({ chat, message, checked, onSelect, onOpen }) {
   );
 }
 
-export default function StarredSidebar({ chats, focusSearch, onSearchFocused, onClose, onOpenMessage, onUnstar, onRequestUnstarAll }) {
+export default function StarredSidebar({ chats, focusSearch, onSearchFocused, onClose, onOpenMessage, onUnstar, onRequestUnstarAll, ready, busy, onImport, onDonate, onSettings }) {
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(pageSize);
   const [selection, setSelection] = useState(null);
@@ -69,7 +70,10 @@ export default function StarredSidebar({ chats, focusSearch, onSearchFocused, on
         <div className="sidebar-title starred-title">
           <IconButton label="Back to chat list" onClick={onClose}><ArrowLeft size={20} /></IconButton>
           <h1>Starred messages</h1>
-          <IconButton label="Starred message actions" popovertarget="starred-options" onClick={event => positionSidebarMenu(menu.current, event.currentTarget)}><MoreVertical size={20} /></IconButton>
+          <div className="sidebar-header-actions"><DonateCoin onClick={onDonate} />
+            <LibraryMenuButton label="Starred message actions" target="starred-options" />
+            <ImportChatButton onClick={onImport} disabled={!ready || busy} busy={busy} />
+          </div>
         </div>
         {selection ? <div className="chat-selection-bar">
           <IconButton label="Exit starred selection" onClick={() => setSelection(null)}><X size={19} /></IconButton>
@@ -91,6 +95,7 @@ export default function StarredSidebar({ chats, focusSearch, onSearchFocused, on
           <button disabled={!results.length} onClick={() => choose(() => setSelection(emptySelection))}><SquareCheck size={16} /> Select starred messages</button>
         )}
         <button className="danger" disabled={!starred.length} onClick={() => choose(onRequestUnstarAll)}><StarOff size={16} /> Unstar all</button>
+        <button className="mobile-settings-option" onClick={() => choose(onSettings)}><Settings size={16} /> Settings</button>
       </div>
     </aside>
   );
