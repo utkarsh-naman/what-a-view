@@ -13,9 +13,15 @@ export default function DonationPage() {
         <summary aria-label="Show UPI payment QR code"><img src={upi} alt="UPI" /></summary>
         <img className="donation-qr" src={payment} alt="UPI payment QR code" />
       </details>
-      <img src={buyMeACoffee} alt="Buy Me a Coffee" />
-      <img src={patreon} alt="Patreon" />
-      <img src={paypal} alt="PayPal" />
+      <a href="https://buymeacoffee.com/utkarshnaman" target="_blank" rel="noopener noreferrer">
+        <img src={buyMeACoffee} alt="Buy Me a Coffee" />
+      </a>
+      <a href="https://www.patreon.com/c/utnam" target="_blank" rel="noopener noreferrer">
+        <img src={patreon} alt="Patreon" />
+      </a>
+      <a href="https://www.paypal.com/paypalme/utkarshnaman2301" target="_blank" rel="noopener noreferrer">
+        <img src={paypal} alt="PayPal" />
+      </a>
     </div>
   </main>;
 }

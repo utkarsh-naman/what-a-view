@@ -4,6 +4,7 @@ import { formatDate, messageDisplayText } from "./ChatContent";
 import { Avatar, ChatRemovalActions, IconButton, positionSidebarMenu, SearchField, useObjectUrl } from "./Controls";
 import { changeSelection } from "./messageActions";
 import StarredSidebar from "./StarredSidebar";
+import { BrandSlots } from "./BrandSlots";
 import { DonateCoin, ImportChatButton, LibraryMenuButton } from "./AppNavigation";
 
 const emptySelection = { ids: new Set(), anchor: null, cursor: null };
@@ -112,7 +113,7 @@ function ChatActions({ menu, chat, lists, busy, onClose, onPin, onArchive, onMem
   );
 }
 
-export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder, query, setQuery, focusSearch, onSearchFocused, lists, ready, busy, activeId, onOpen, onImport, onDonate, onSettings, onNewList, onListAction, menu, setMenu, closeMenu, onPin, onArchive, onMembership, onRemove, selection, setSelection, onArchiveSelection, onRemoveSelection, showStarred, onShowStarred, onCloseStarred, onOpenStarredMessage, onUnstar, onRequestUnstarAll }) {
+export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder, query, setQuery, focusSearch, onSearchFocused, lists, ready, busy, activeId, onOpen, onImport, onDonate, onSettings, onPromote, onNewList, onListAction, menu, setMenu, closeMenu, onPin, onArchive, onMembership, onRemove, selection, setSelection, onArchiveSelection, onRemoveSelection, showStarred, onShowStarred, onCloseStarred, onOpenStarredMessage, onUnstar, onRequestUnstarAll }) {
   const panel = useRef(null);
   const options = useRef(null);
   const listOptions = useRef(null);
@@ -215,6 +216,7 @@ export function Sidebar({ chats, visibleChats, archivedCount, folder, setFolder,
         {!selecting && <button className="archive-button" aria-pressed={folder === "archive"} onClick={() => setFolder(folder === "archive" ? "all" : "archive")}>
           <Archive size={18} /> Archived {archivedCount > 0 && <small>{archivedCount}</small>}
         </button>}
+        {!selecting && folder === "all" && !query.trim() && <BrandSlots onPromote={onPromote} />}
         {visibleChats.length > 0 ? (
           <ul className="chat-rows">
             {visibleChats.map(chat => <ChatRow key={chat.id} chat={chat} active={chat.id === activeId} menu={menu?.id === chat.id}

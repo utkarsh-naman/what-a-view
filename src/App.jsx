@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { ArrowUpToLine, FolderPlus, Moon, Sun, X } from "lucide-react";
 import { DesktopRail, DonateCoin, ImportChatButton, LibraryMenuButton, MobileNav } from "./AppNavigation";
 import BrandButton from "./BrandButton";
+import { BrandDialog } from "./BrandSlots";
 import ChatCalendar from "./ChatCalendar";
 import ChatDetails from "./ChatDetails";
 import { attachmentFile, MessagePreview, Preview } from "./ChatContent";
@@ -123,6 +124,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const { route, go, returnTo, getCurrentRoute } = useViewerNavigation();
   const { chatId: activeId, details, dialog: modal, page } = route;
+  const brandSlot = /^brand:([123])$/.exec(modal || "")?.[1];
   const donating = page === "donate";
   const starredSidebar = route.sidebar === "starred";
   const [folder, setFolder] = useState("all");
@@ -648,6 +650,7 @@ function App() {
     <div className={`app-shell${chat && !donating ? " has-open-chat" : ""}`} onDragStart={event => {
       if (!event.dataTransfer.types.includes(attachmentDragType)) event.preventDefault();
     }} onDragEnter={e => {
+      if (brandSlot) return;
       if (e.dataTransfer.types.includes(attachmentDragType)) return;
       if (!e.dataTransfer.types.includes("Files")) return;
       e.preventDefault();
@@ -665,6 +668,10 @@ function App() {
     }} onDragLeave={() => {
       if (dragDepth.current > 0 && --dragDepth.current === 0) setDragging(false);
     }} onDrop={e => {
+      if (brandSlot) {
+        e.preventDefault();
+        return;
+      }
       if (e.dataTransfer.types.includes(attachmentDragType)) {
         e.preventDefault();
         return;
@@ -704,7 +711,7 @@ function App() {
         <Sidebar chats={chats} visibleChats={visibleChats} archivedCount={archivedCount} folder={folder} setFolder={selectFolder} query={query} setQuery={value => { setQuery(value); closeMenu(); }}
           focusSearch={!donating && sidebarSearchPending && (!chat || !window.matchMedia("(max-width: 760px)").matches)} onSearchFocused={completeSidebarSearch}
           lists={preferences.lists} ready={ready} busy={busy} activeId={activeId} onOpen={openChat} onImport={chooseFiles} onNewList={id => setModal(id ? `list:add:${id}` : "list")}
-          onDonate={openDonation} onSettings={() => setModal("settings")}
+          onDonate={openDonation} onSettings={() => setModal("settings")} onPromote={slot => setModal(`brand:${slot}`)}
           onListAction={(id, action) => setModal(`list:${action}:${id}`)} menu={menu} setMenu={setMenu}
           closeMenu={closeMenu} onPin={pinChat} onArchive={archiveChat} onMembership={toggleMembership} onRemove={requestChatRemoval}
           selection={chatSelection} setSelection={setChatSelection} onArchiveSelection={archiveSelectedChats} onRemoveSelection={requestBulkRemoval}
@@ -754,6 +761,7 @@ function App() {
       {notice && <div className={`notice${notice.error ? " notice-error" : ""}`} role={notice.error ? "alert" : "status"}>
         <span>{notice.text}</span><IconButton label="Dismiss notification" onClick={() => setNotice(null)}><X size={17} /></IconButton>
       </div>}
+      {brandSlot && <BrandDialog initialSlot={Number(brandSlot)} onClose={() => setModal(null)} />}
       {(modal === "list" || listChatTarget) && <ListEditor key={modal} lists={preferences.lists} onClose={() => setModal(null)} onSave={name => createList(name, listChatTarget?.id)} />}
       {listAction?.[1] === "edit" && listEditorTarget && <ListEditor key={modal} list={listEditorTarget} lists={preferences.lists} onClose={() => setModal(null)} onSave={name => renameList(listEditorTarget.id, name)} />}
       {listAction?.[1] === "remove" && listEditorTarget && <LibraryConfirmation title="Remove list?" action="Remove list" keyboardRemoval onClose={() => setModal(null)} onConfirm={() => removeList(listEditorTarget.id)}>
