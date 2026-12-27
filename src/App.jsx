@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpToLine, FolderPlus, Moon, Sun, X } from "lucide-react";
+import { ArrowUpToLine, BookOpen, FolderPlus, Moon, Sun, X } from "lucide-react";
 import { DesktopRail, DonateCoin, ImportChatButton, LibraryMenuButton, MobileNav } from "./AppNavigation";
 import BrandButton from "./BrandButton";
 import { BrandDialog } from "./BrandSlots";
@@ -685,7 +685,7 @@ function App() {
       <header className="topbar">
         <BrandButton onClick={() => donating ? returnTo({ ...route, page: null }) : openChat(null)} />
         {window.location.hostname === hostname && (
-          <a className="import-guide-link" href={guidePath}>Import guide</a>
+          <a className="import-guide-link" href={guidePath} aria-label="Import guide" title="Import guide"><BookOpen size={17} aria-hidden="true" /></a>
         )}
         {!donating && <div className="mobile-header-actions">
           <DonateCoin onClick={openDonation} />

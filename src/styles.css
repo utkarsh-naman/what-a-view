@@ -105,7 +105,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   border-bottom: 1px solid var(--edge);
   z-index: 3;
 }
-.import-guide-link { font-size: 12px; line-height: 1.2; text-underline-offset: 3px; }
+.import-guide-link { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 30px; padding: 0 12px; border-radius: 999px; background: #fff; color: #111; }
+.import-guide-link:hover { background: #e6e9e7; }
 .brand {
   border: 0;
   background: transparent;
