@@ -151,14 +151,32 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
   min-height: 0;
 }
 .workspace[hidden] { display: none; }
-.donation-page { grid-area: 2 / 2; min-height: 0; overflow: auto; background: var(--panel); }
-.donation-content { max-width: 660px; margin: 0 auto; padding: clamp(22px, 5vw, 48px) 18px; display: grid; gap: 12px; }
-.donation-content h1 { margin-bottom: 6px; font-size: clamp(22px, 4vw, 31px); }
-.donation-content > img, .donation-upi summary img { display: block; width: 100%; height: auto; }
-.donation-upi summary { list-style: none; cursor: pointer; }
-.donation-upi summary::-webkit-details-marker { display: none; }
-.donation-upi summary:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-.donation-qr { display: block; width: min(100%, 330px); height: auto; margin: 12px auto 0; border-radius: 10px; }
+.donation-page { grid-area: 2 / 2; min-height: 0; overflow: auto; background: #9CDAFF; color: #101820; display: flex; flex-direction: column; }
+.donation-art { position: relative; flex: 1 0 200px; min-height: 200px; width: 100%; }
+.donation-running-gentleman { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; pointer-events: none; }
+.donation-content {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: clamp(22px, 5vw, 48px) 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 22px);
+}
+.donation-content h1 { grid-column: 1 / -1; font-size: clamp(22px, 4vw, 31px); }
+.donation-content > :is(button, a) {
+  display: block;
+  padding: 0;
+  border: 1px solid #d7dce2;
+  border-radius: 999px;
+  overflow: hidden;
+  background: white;
+}
+.donation-content img { display: block; width: 100%; height: auto; }
+.donation-content > :is(button, a):hover { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .donation-content { grid-template-columns: minmax(0, 1fr); max-width: 360px; gap: 16px; }
+}
+
 .workspace.has-details {
   grid-template-columns: var(--current-width) minmax(0, 1fr) clamp(320px, 25vw, 380px);
 }

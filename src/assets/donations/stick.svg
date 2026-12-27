@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="410" viewBox="0 0 64 410">
+  <g fill="#171619">
+    <path fill="white" d="M29 96H35L34 407H30Z M26.5 383H37.5V386H26.5Z" fill-rule="nonzero" />
+    <path d="M22 96H30L31 383H26.5Z M34 96H42L37.5 383H33Z" />
+    <path d="M26.5 386H31V408Q26.5 408 26.5 406Z M33 386H37.5V406Q37.5 408 33 408Z" />
+    <path id="disc-rim" fill="#fff" d="M0.2 80A31.8 12 0 0 1 63.8 80V87A31.8 12 0 0 1 0.2 87Z" />
+    <ellipse cx="32" cy="80" rx="31.8" ry="12" />
+    <path fill="white" d="M4 63L6 44H58L60 63L46 64L45 60H39V83Q32 85 25 83V60H19L18 64Z" />
+    <path fill="white" d="M5 45H59V58H5Z" />
+    <path fill-rule="evenodd" d="M1 59L5 26H10L16 5L32 34L48 5L54 26H59L63 59H59L56 46H8L5 59Z M10 42L17 24L26 42Z M38 42L47 24L54 42Z" />
+    <path d="M4 57H25L32 66L39 57H60L62 66L46 68L45 61H41L32 73L23 61H19L18 68L2 66Z" />
+    <path fill="white" d="M10 42L17 24L26 42Z M38 42L47 24L54 42Z M7 60H15L14 64L6 63Z M49 60H57L58 63L50 64Z M27 58H37L32 64Z" />
+  </g>
+</svg>
